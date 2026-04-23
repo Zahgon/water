@@ -100,12 +100,12 @@ class ContextManager:
     @property
     def available_tokens(self) -> int:
         """Tokens available for context (max - reserve)."""
-        return self.max_tokens - self.reserve_tokens
+        pass
 
     @property
     def total_tokens_used(self) -> int:
         """Total tokens processed across all calls."""
-        return self._total_tokens_used
+        pass
 
     async def prepare_messages(
         self, messages: List[Dict[str, str]]

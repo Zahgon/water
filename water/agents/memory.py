@@ -67,9 +67,7 @@ class MemoryEntry:
 
     @property
     def expired(self) -> bool:
-        if self.ttl is None:
-            return False
-        return time.time() > self.created_at + self.ttl
+        pass
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -141,10 +139,10 @@ class InMemoryBackend(MemoryBackend):
         return entry
 
     async def set(self, entry: MemoryEntry) -> None:
-        self._store[(entry.layer, entry.key)] = entry
+        pass
 
     async def delete(self, key: str, layer: MemoryLayer) -> None:
-        self._store.pop((layer, key), None)
+        pass
 
     async def search(
         self, query: str, layer: Optional[MemoryLayer] = None, limit: int = 10
@@ -219,15 +217,10 @@ class FileBackend(MemoryBackend):
         return entry
 
     async def set(self, entry: MemoryEntry) -> None:
-        entries = self._load_layer(entry.layer)
-        entries[entry.key] = entry
-        self._save_layer(entry.layer)
+        pass
 
     async def delete(self, key: str, layer: MemoryLayer) -> None:
-        entries = self._load_layer(layer)
-        if key in entries:
-            del entries[key]
-            self._save_layer(layer)
+        pass
 
     async def search(
         self, query: str, layer: Optional[MemoryLayer] = None, limit: int = 10
@@ -342,7 +335,7 @@ class MemoryManager:
         return results
 
     async def delete(self, key: str, layer: MemoryLayer) -> None:
-        await self._backend_for(layer).delete(key, layer)
+        pass
 
     async def get_all(self, layer: Optional[MemoryLayer] = None) -> List[MemoryEntry]:
         if layer is not None:
@@ -364,61 +357,11 @@ class MemoryManager:
         already been loaded.  It pulls from backend caches where available,
         falling back to an empty list for backends that require async loading.
         """
-        import asyncio
-
-        try:
-            loop = asyncio.get_running_loop()
-        except RuntimeError:
-            loop = None
-
-        if loop is not None and loop.is_running():
-            # We are inside a running event loop; collect from caches directly.
-            entries = self._collect_from_caches()
-        else:
-            entries = asyncio.run(self.get_all())
-
-        if not entries:
-            return ""
-
-        grouped: Dict[MemoryLayer, List[MemoryEntry]] = {}
-        for entry in entries:
-            if not entry.expired:
-                grouped.setdefault(entry.layer, []).append(entry)
-
-        if not grouped:
-            return ""
-
-        lines = ["# Memories"]
-        for lyr in _LAYER_PRIORITY:
-            layer_entries = grouped.get(lyr)
-            if not layer_entries:
-                continue
-            lines.append(f"\n## {lyr.value.upper()}")
-            for entry in layer_entries:
-                lines.append(f"- **{entry.key}**: {entry.value}")
-        return "\n".join(lines)
+        pass
 
     def _collect_from_caches(self) -> List[MemoryEntry]:
         """Best-effort synchronous collection from backend caches."""
-        results: List[MemoryEntry] = []
-        for lyr in _LAYER_PRIORITY:
-            try:
-                backend = self._backend_for(lyr)
-            except ValueError:
-                logger.debug("No backend configured for memory layer '%s' during cache collection", lyr.value)
-                continue
-            # InMemoryBackend
-            if isinstance(backend, InMemoryBackend):
-                results.extend(
-                    e for e in backend._store.values()
-                    if not e.expired and e.layer == lyr
-                )
-            # FileBackend (uses its lazy cache)
-            elif isinstance(backend, FileBackend):
-                for entry in backend._load_layer(lyr).values():
-                    if not entry.expired:
-                        results.append(entry)
-        return results
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -429,25 +372,13 @@ def create_memory_tools(manager: MemoryManager) -> List[Tool]:
     """Create tools that let an agent store, recall, and list memories."""
 
     async def memory_store(key: str, value: str) -> str:
-        entry = await manager.add(key, value, MemoryLayer.AUTO_LEARNED)
-        return f"Stored memory '{key}' in AUTO_LEARNED layer."
+        pass
 
     async def memory_recall(query: str, limit: int = 5) -> List[Dict[str, Any]]:
-        entries = await manager.search(query, limit=limit)
-        return [
-            {"key": e.key, "value": e.value, "layer": e.layer.value}
-            for e in entries
-        ]
+        pass
 
     async def memory_list(layer: Optional[str] = None) -> List[Dict[str, Any]]:
-        mem_layer: Optional[MemoryLayer] = None
-        if layer is not None:
-            mem_layer = MemoryLayer(layer)
-        entries = await manager.get_all(mem_layer)
-        return [
-            {"key": e.key, "value": e.value, "layer": e.layer.value}
-            for e in entries
-        ]
+        pass
 
     store_tool = Tool(
         name="memory_store",

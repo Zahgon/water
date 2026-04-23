@@ -84,13 +84,7 @@ class Guardrail(ABC):
 
     def check(self, data: Dict[str, Any], context: Optional[Any] = None) -> GuardrailResult:
         """Run validation and handle the action policy."""
-        result = self.validate(data, context)
-        result.guardrail_name = self.name
-
-        if not result.passed and self.action == GuardrailAction.BLOCK:
-            raise GuardrailViolation(result)
-
-        return result
+        pass
 
 
 class GuardrailChain:
@@ -117,11 +111,7 @@ class GuardrailChain:
             List of GuardrailResults. Raises GuardrailViolation on first
             blocking failure.
         """
-        results = []
-        for guardrail in self.guardrails:
-            result = guardrail.check(data, context)
-            results.append(result)
-        return results
+        pass
 
     def __len__(self) -> int:
         return len(self.guardrails)

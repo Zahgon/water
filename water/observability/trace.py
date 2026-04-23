@@ -26,20 +26,7 @@ def _parse_iso_utc(iso_str: str) -> datetime:
     Handles both naive strings (assumes UTC) and aware strings with +00:00.
     Works on Python 3.8+ (where fromisoformat cannot parse +00:00).
     """
-    # Strip trailing Z and replace with +00:00 for consistency
-    cleaned = iso_str.replace("Z", "+00:00")
-    # On Python < 3.11, fromisoformat can't parse +00:00; strip it and add tz manually
-    try:
-        dt = datetime.fromisoformat(cleaned)
-    except ValueError:
-        # Remove the timezone suffix and parse as naive
-        if "+" in cleaned:
-            dt = datetime.fromisoformat(cleaned.rsplit("+", 1)[0])
-        else:
-            dt = datetime.fromisoformat(cleaned)
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
-    return dt
+    pass
 
 
 @dataclass
@@ -138,28 +125,19 @@ class TraceStore:
 
     def find_by_execution(self, execution_id: str) -> Optional[Trace]:
         """Find a trace by execution ID."""
-        for trace in self._traces.values():
-            if trace.execution_id == execution_id:
-                return trace
-        return None
+        pass
 
     def find_by_flow(self, flow_id: str, limit: int = 50) -> List[Trace]:
         """Find traces by flow ID."""
-        matches = [t for t in self._traces.values() if t.flow_id == flow_id]
-        matches.sort(key=lambda t: t.started_at or "", reverse=True)
-        return matches[:limit]
+        pass
 
     def list_traces(self, limit: int = 50, status: Optional[str] = None) -> List[Trace]:
         """List recent traces, optionally filtered by status."""
-        traces = list(self._traces.values())
-        if status:
-            traces = [t for t in traces if t.status == status]
-        traces.sort(key=lambda t: t.started_at or "", reverse=True)
-        return traces[:limit]
+        pass
 
     def delete(self, trace_id: str) -> bool:
         """Delete a trace. Returns True if found."""
-        return self._traces.pop(trace_id, None) is not None
+        pass
 
     def clear(self) -> None:
         """Clear all traces."""
@@ -182,74 +160,16 @@ class TraceCollector:
 
     async def before_task(self, task_id: str, data: dict, context: Any) -> dict:
         """Called before each task execution."""
-        exec_id = getattr(context, "execution_id", "unknown")
-        flow_id = getattr(context, "flow_id", "unknown")
-
-        # Create or get trace for this execution
-        trace = self._active_traces.get(exec_id)
-        if trace is None:
-            trace = Trace(
-                trace_id=f"trace_{uuid.uuid4().hex[:12]}",
-                flow_id=flow_id,
-                execution_id=exec_id,
-                started_at=datetime.now(timezone.utc).isoformat(),
-                input_data=getattr(context, "initial_input", None),
-            )
-            self._active_traces[exec_id] = trace
-            self.store.save(trace)
-
-        # Create span for this task
-        span = TraceSpan(
-            span_id=f"span_{uuid.uuid4().hex[:12]}",
-            task_id=task_id,
-            flow_id=flow_id,
-            execution_id=exec_id,
-            input_data=data,
-            started_at=datetime.now(timezone.utc).isoformat(),
-            retry_attempt=getattr(context, "attempt_number", 1),
-        )
-        trace.spans.append(span)
-        self.store.save(trace)
-
-        return data
+        pass
 
     async def after_task(self, task_id: str, data: dict, result: dict, context: Any) -> dict:
         """Called after each task execution."""
-        exec_id = getattr(context, "execution_id", "unknown")
-        trace = self._active_traces.get(exec_id)
-        if trace:
-            # Find the most recent span for this task
-            for span in reversed(trace.spans):
-                if span.task_id == task_id and span.status == "running":
-                    span.status = "completed"
-                    span.output_data = result
-                    span.completed_at = datetime.now(timezone.utc).isoformat()
-                    if span.started_at:
-                        start = _parse_iso_utc(span.started_at)
-                        end = _parse_iso_utc(span.completed_at)
-                        span.duration_ms = (end - start).total_seconds() * 1000
-                    break
-            self.store.save(trace)
-
-        return result
+        pass
 
     def complete_trace(self, execution_id: str, output: Any = None, error: str = None) -> None:
         """Mark a trace as completed or failed."""
-        trace = self._active_traces.pop(execution_id, None)
-        if trace:
-            trace.completed_at = datetime.now(timezone.utc).isoformat()
-            if trace.started_at:
-                start = _parse_iso_utc(trace.started_at)
-                end = _parse_iso_utc(trace.completed_at)
-                trace.duration_ms = (end - start).total_seconds() * 1000
-            if error:
-                trace.status = "failed"
-                trace.error = error
-            else:
-                trace.status = "completed"
-                trace.output_data = output
-            self.store.save(trace)
+        pass
 
     def get_store(self) -> TraceStore:
         """Return the underlying trace store."""
-        return self.store
+        pass

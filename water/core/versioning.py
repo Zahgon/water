@@ -26,14 +26,7 @@ class FlowVersion:
     @classmethod
     def parse(cls, version_str: str) -> "FlowVersion":
         """Parse a semver string like '1.2.3'."""
-        match = re.match(r"^(\d+)\.(\d+)\.(\d+)$", version_str.strip())
-        if not match:
-            raise ValueError(f"Invalid version format: {version_str!r}. Expected 'major.minor.patch'")
-        return cls(
-            major=int(match.group(1)),
-            minor=int(match.group(2)),
-            patch=int(match.group(3)),
-        )
+        pass
 
     def __str__(self) -> str:
         return f"{self.major}.{self.minor}.{self.patch}"
@@ -106,51 +99,12 @@ class CompatibilityChecker:
         Returns:
             List of SchemaChange describing differences.
         """
-        changes = []
-        old_fields = set(old_schema.keys())
-        new_fields = set(new_schema.keys())
-
-        # Removed fields (breaking for output)
-        for f in old_fields - new_fields:
-            changes.append(SchemaChange(
-                change_type="field_removed",
-                field_name=f,
-                task_id=task_id,
-                direction=direction,
-                details=f"Field '{f}' removed",
-                breaking=(direction == "output"),
-            ))
-
-        # Added fields (breaking if required input)
-        for f in new_fields - old_fields:
-            is_breaking = (direction == "input")
-            changes.append(SchemaChange(
-                change_type="field_added",
-                field_name=f,
-                task_id=task_id,
-                direction=direction,
-                details=f"Field '{f}' added",
-                breaking=is_breaking,
-            ))
-
-        # Type changes (always breaking)
-        for f in old_fields & new_fields:
-            if old_schema[f] != new_schema[f]:
-                changes.append(SchemaChange(
-                    change_type="type_changed",
-                    field_name=f,
-                    task_id=task_id,
-                    direction=direction,
-                    details=f"Field '{f}' type changed from {old_schema[f]} to {new_schema[f]}",
-                    breaking=True,
-                ))
-
-        return changes
+        pass
 
     @staticmethod
     def is_compatible(changes: List[SchemaChange]) -> bool:
         """Return True if there are no breaking changes."""
-        return not any(c.breaking for c in changes)
+        pass
 
 
 @dataclass
@@ -191,24 +145,15 @@ class SchemaRegistry:
         Returns:
             The registered FlowVersion.
         """
-        fv = FlowVersion.parse(version)
-        fv.schema_snapshot = schema_snapshot
-
-        if flow_id not in self._schemas:
-            self._schemas[flow_id] = {}
-        self._schemas[flow_id][version] = fv
-
-        return fv
+        pass
 
     def get_version(self, flow_id: str, version: str) -> Optional[FlowVersion]:
         """Get a registered flow version."""
-        return self._schemas.get(flow_id, {}).get(version)
+        pass
 
     def list_versions(self, flow_id: str) -> List[str]:
         """List all registered versions for a flow."""
-        versions = list(self._schemas.get(flow_id, {}).keys())
-        versions.sort(key=lambda v: FlowVersion.parse(v))
-        return versions
+        pass
 
     def add_migration(
         self,
@@ -228,14 +173,7 @@ class SchemaRegistry:
             migrate_fn: Function that transforms data from old to new format.
             description: Human-readable migration description.
         """
-        if flow_id not in self._migrations:
-            self._migrations[flow_id] = []
-        self._migrations[flow_id].append(MigrationStep(
-            from_version=from_version,
-            to_version=to_version,
-            migrate_fn=migrate_fn,
-            description=description,
-        ))
+        pass
 
     def check_compatibility(
         self,
@@ -248,25 +186,7 @@ class SchemaRegistry:
 
         Returns list of changes (empty = fully compatible).
         """
-        old_fv = self.get_version(flow_id, from_version)
-        new_fv = self.get_version(flow_id, to_version)
-
-        if not old_fv or not new_fv:
-            return []
-
-        old_snap = old_fv.schema_snapshot or {}
-        new_snap = new_fv.schema_snapshot or {}
-
-        all_changes = []
-        all_tasks = set(list(old_snap.keys()) + list(new_snap.keys()))
-
-        for task_id in all_tasks:
-            old_task = old_snap.get(task_id, {})
-            new_task = new_snap.get(task_id, {})
-            changes = CompatibilityChecker.check(old_task, new_task, task_id=task_id)
-            all_changes.extend(changes)
-
-        return all_changes
+        pass
 
     def migrate_data(
         self,
@@ -293,23 +213,7 @@ class SchemaRegistry:
         Raises:
             ValueError: If no migration path exists.
         """
-        if from_version == to_version:
-            return data
-
-        migrations = self._migrations.get(flow_id, [])
-        path = self._find_migration_path(migrations, from_version, to_version)
-
-        if not path:
-            raise ValueError(
-                f"No migration path found from {from_version} to {to_version} "
-                f"for flow {flow_id}"
-            )
-
-        result = dict(data)
-        for step in path:
-            result = step.migrate_fn(result)
-
-        return result
+        pass
 
     @staticmethod
     def _find_migration_path(
@@ -318,27 +222,7 @@ class SchemaRegistry:
         to_version: str,
     ) -> List[MigrationStep]:
         """Find a chain of migrations from source to target version."""
-        # BFS to find shortest path
-        from collections import deque
-
-        graph: Dict[str, List[MigrationStep]] = {}
-        for m in migrations:
-            graph.setdefault(m.from_version, []).append(m)
-
-        queue = deque([(from_version, [])])
-        visited = {from_version}
-
-        while queue:
-            current, path = queue.popleft()
-            if current == to_version:
-                return path
-
-            for step in graph.get(current, []):
-                if step.to_version not in visited:
-                    visited.add(step.to_version)
-                    queue.append((step.to_version, path + [step]))
-
-        return []
+        pass
 
 
 def snapshot_flow_schemas(flow: Any) -> Dict[str, Dict[str, str]]:

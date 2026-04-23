@@ -38,7 +38,7 @@ class QueueTrigger(Trigger):
     @property
     def pending(self) -> int:
         """Number of messages waiting in the queue."""
-        return self._queue.qsize()
+        pass
 
     async def push(self, message: Dict[str, Any]) -> None:
         """Add a message to the queue.
@@ -49,9 +49,7 @@ class QueueTrigger(Trigger):
         Raises:
             RuntimeError: If the trigger is not active.
         """
-        if not self._active:
-            raise RuntimeError("QueueTrigger is not active. Call start() first.")
-        await self._queue.put(message)
+        pass
 
     async def pop(self) -> TriggerEvent:
         """Wait for and retrieve the next message from the queue.
@@ -70,24 +68,11 @@ class QueueTrigger(Trigger):
         Returns:
             A TriggerEvent if a message is available, ``None`` otherwise.
         """
-        try:
-            message = self._queue.get_nowait()
-        except asyncio.QueueEmpty:
-            return None
-        event = self.create_event(message)
-        self._processed_events.append(event)
-        return event
+        pass
 
     async def _consume_loop(self, callback: Callable) -> None:
         """Internal loop that consumes messages and invokes the callback."""
-        while self._active:
-            try:
-                message = await asyncio.wait_for(self._queue.get(), timeout=1.0)
-            except asyncio.TimeoutError:
-                continue
-            event = self.create_event(message)
-            self._processed_events.append(event)
-            await callback(event)
+        pass
 
     async def start(self, callback: Optional[Callable] = None) -> None:
         """Activate the queue trigger.
@@ -95,17 +80,8 @@ class QueueTrigger(Trigger):
         Args:
             callback: Optional async callable invoked for each dequeued message.
         """
-        self._active = True
-        if callback:
-            self._task = asyncio.create_task(self._consume_loop(callback))
+        pass
 
     async def stop(self) -> None:
         """Deactivate the queue trigger and cancel the consumer task."""
-        self._active = False
-        if self._task and not self._task.done():
-            self._task.cancel()
-            try:
-                await self._task
-            except asyncio.CancelledError:
-                pass
-            self._task = None
+        pass

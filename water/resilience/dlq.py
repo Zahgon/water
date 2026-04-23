@@ -56,12 +56,10 @@ class InMemoryDLQ(DeadLetterQueue):
         self._letters: List[DeadLetter] = []
 
     async def push(self, letter: DeadLetter) -> None:
-        self._letters.append(letter)
+        pass
 
     async def list_letters(self, flow_id: Optional[str] = None) -> List[DeadLetter]:
-        if flow_id is not None:
-            return [l for l in self._letters if l.flow_id == flow_id]
-        return list(self._letters)
+        pass
 
     async def pop(self, index: int = 0) -> Optional[DeadLetter]:
         if index < 0 or index >= len(self._letters):
@@ -72,4 +70,4 @@ class InMemoryDLQ(DeadLetterQueue):
         self._letters.clear()
 
     async def size(self) -> int:
-        return len(self._letters)
+        pass

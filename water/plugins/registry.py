@@ -43,32 +43,7 @@ class PluginRegistry:
         Looks for the ``water.plugins`` entry point group.
         Returns list of discovered and loaded plugins.
         """
-        discovered = []
-        try:
-            from importlib.metadata import entry_points
-            eps = entry_points()
-            # Python 3.12+ returns a SelectableGroups or dict-like
-            if hasattr(eps, "select"):
-                water_eps = eps.select(group="water.plugins")
-            elif isinstance(eps, dict):
-                water_eps = eps.get("water.plugins", [])
-            else:
-                water_eps = [ep for ep in eps if ep.group == "water.plugins"]
-
-            for ep in water_eps:
-                try:
-                    plugin_cls = ep.load()
-                    if isinstance(plugin_cls, type) and issubclass(plugin_cls, WaterPlugin):
-                        plugin = plugin_cls()
-                        self.register(plugin)
-                        discovered.append(plugin)
-                        logger.info(f"Discovered plugin: {plugin.name}")
-                except Exception as e:
-                    logger.warning(f"Failed to load plugin entry point {ep.name}: {e}")
-        except ImportError:
-            logger.debug("importlib.metadata not available, skipping entry point discovery")
-
-        return discovered
+        pass
 
     def register(self, plugin: WaterPlugin) -> None:
         """
@@ -90,14 +65,11 @@ class PluginRegistry:
 
     def unregister(self, name: str) -> None:
         """Unregister and unload a plugin by name."""
-        plugin = self._plugins.pop(name, None)
-        if plugin:
-            plugin.on_unload()
-            logger.info(f"Unregistered plugin: {name}")
+        pass
 
     def get_plugin(self, name: str) -> Optional[WaterPlugin]:
         """Get a registered plugin by name."""
-        return self._plugins.get(name)
+        pass
 
     def list_plugins(self, plugin_type: Optional[PluginType] = None) -> List[WaterPlugin]:
         """
@@ -109,10 +81,7 @@ class PluginRegistry:
         Returns:
             List of registered WaterPlugin instances.
         """
-        plugins = list(self._plugins.values())
-        if plugin_type:
-            plugins = [p for p in plugins if p.plugin_type == plugin_type]
-        return plugins
+        pass
 
     # --- Registration hooks for plugins ---
 
@@ -130,16 +99,16 @@ class PluginRegistry:
 
     def register_guardrail(self, name: str, guardrail: Any) -> None:
         """Register a guardrail (called by guardrail plugins)."""
-        self._guardrails[name] = guardrail
+        pass
 
     def register_integration(self, name: str, integration: Any) -> None:
         """Register an integration (called by integration plugins)."""
-        self._integrations[name] = integration
+        pass
 
     def get_storage(self, name: str) -> Optional[Any]:
         """Get a registered storage backend."""
-        return self._storage.get(name)
+        pass
 
     def get_provider(self, name: str) -> Optional[Any]:
         """Get a registered LLM provider."""
-        return self._providers.get(name)
+        pass

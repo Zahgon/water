@@ -51,12 +51,7 @@ class LogContext:
 
     def with_task(self, task_id: str) -> "LogContext":
         """Create a new context with updated task_id."""
-        return LogContext(
-            flow_id=self.flow_id,
-            execution_id=self.execution_id,
-            task_id=task_id,
-            extra=dict(self.extra),
-        )
+        pass
 
 
 class StructuredLogger:
@@ -106,7 +101,7 @@ class StructuredLogger:
     @property
     def context(self) -> LogContext:
         """Current log context."""
-        return self._context
+        pass
 
     def set_context(
         self,
@@ -116,12 +111,7 @@ class StructuredLogger:
         **extra: Any,
     ) -> None:
         """Update the log context."""
-        self._context = LogContext(
-            flow_id=flow_id or self._context.flow_id,
-            execution_id=execution_id or self._context.execution_id,
-            task_id=task_id or self._context.task_id,
-            extra={**self._context.extra, **extra},
-        )
+        pass
 
     def debug(self, msg: str, **kwargs: Any) -> None:
         """Log at DEBUG level."""
@@ -133,7 +123,7 @@ class StructuredLogger:
 
     def warn(self, msg: str, **kwargs: Any) -> None:
         """Log at WARN level."""
-        self._log("WARN", msg, **kwargs)
+        pass
 
     def error(self, msg: str, **kwargs: Any) -> None:
         """Log at ERROR level."""
@@ -198,7 +188,7 @@ class StructuredLogger:
 
     def get_logs(self) -> List[Dict[str, Any]]:
         """Return the internal log buffer (useful for testing)."""
-        return list(self._log_buffer)
+        pass
 
     def clear(self) -> None:
         """Clear the log buffer."""
@@ -230,10 +220,4 @@ class LogExporter:
 
     def export(self, records: List[Dict[str, Any]]) -> None:
         """Export log records to the configured destination."""
-        if self.destination == "file" and self.file_path:
-            with open(self.file_path, "a") as f:
-                for record in records:
-                    f.write(json.dumps(record, default=str) + "\n")
-        else:
-            for record in records:
-                print(json.dumps(record, default=str))
+        pass

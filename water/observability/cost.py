@@ -40,7 +40,7 @@ class TokenUsage:
 
     @property
     def total_tokens(self) -> int:
-        return self.input_tokens + self.output_tokens
+        pass
 
 
 @dataclass
@@ -144,43 +144,19 @@ class CostTracker(Middleware):
 
         If the model is not found in the pricing table the cost is 0.0.
         """
-        rates = self.pricing.get(model)
-        if rates is None:
-            return 0.0
-        input_cost = (tokens.input_tokens / 1_000_000) * rates.get("input", 0.0)
-        output_cost = (tokens.output_tokens / 1_000_000) * rates.get("output", 0.0)
-        return input_cost + output_cost
+        pass
 
     def record(self, task_id: str, model: str, tokens: TokenUsage) -> TaskCost:
         """Record a cost entry and enforce budget limits."""
-        cost = self.calculate_cost(model, tokens)
-        entry = TaskCost(
-            task_id=task_id,
-            model=model,
-            tokens=tokens,
-            cost_usd=cost,
-            timestamp=datetime.now(timezone.utc).isoformat(),
-        )
-        self._task_costs.append(entry)
-        self._check_budget()
-        return entry
+        pass
 
     def get_summary(self) -> CostSummary:
         """Return an aggregated ``CostSummary`` over all recorded tasks."""
-        total_input = sum(tc.tokens.input_tokens for tc in self._task_costs)
-        total_output = sum(tc.tokens.output_tokens for tc in self._task_costs)
-        total_cost = sum(tc.cost_usd for tc in self._task_costs)
-        return CostSummary(
-            total_cost_usd=total_cost,
-            total_tokens=TokenUsage(
-                input_tokens=total_input, output_tokens=total_output
-            ),
-            task_costs=list(self._task_costs),
-        )
+        pass
 
     def reset(self) -> None:
         """Clear all recorded cost entries."""
-        self._task_costs.clear()
+        pass
 
     # ------------------------------------------------------------------
     # Middleware interface
@@ -190,43 +166,17 @@ class CostTracker(Middleware):
         self, task_id: str, data: dict, context: Any
     ) -> dict:
         """Pass-through; cost is recorded after the task completes."""
-        return data
+        pass
 
     async def after_task(
         self, task_id: str, data: dict, result: dict, context: Any
     ) -> dict:
         """Extract token usage from the task result and record cost."""
-        usage_info = None
-        if isinstance(result, dict):
-            usage_info = result.get("usage") or result.get("token_usage")
-        if usage_info and isinstance(usage_info, dict):
-            tokens = TokenUsage(
-                input_tokens=usage_info.get("input_tokens", 0),
-                output_tokens=usage_info.get("output_tokens", 0),
-            )
-            model = (
-                result.get("model", "unknown")
-                if isinstance(result, dict)
-                else "unknown"
-            )
-            self.record(task_id, model, tokens)
-        return result
+        pass
 
     # ------------------------------------------------------------------
     # Internal
     # ------------------------------------------------------------------
 
     def _check_budget(self) -> None:
-        if self.budget_limit is None:
-            return
-        total = sum(tc.cost_usd for tc in self._task_costs)
-        if total > self.budget_limit:
-            msg = (
-                f"Budget exceeded: ${total:.6f} > "
-                f"${self.budget_limit:.6f} limit"
-            )
-            if self.on_budget_exceeded == "stop":
-                raise BudgetExceededError(msg)
-            else:
-                warnings.warn(msg, stacklevel=2)
-                logger.warning(msg)
+        pass

@@ -22,7 +22,7 @@ class InstructionBenchmark(Benchmark):
 
     @property
     def name(self) -> str:
-        return "instruction"
+        pass
 
     def generate_cases(self) -> List[BenchmarkCase]:
         return [

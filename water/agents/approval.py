@@ -154,33 +154,15 @@ class ApprovalGate:
 
     def approve(self, request_id: str, decided_by: str = "human") -> None:
         """Approve a pending request."""
-        request = self._requests.get(request_id)
-        if not request:
-            raise ValueError(f"No request with id: {request_id}")
-        request.status = "approved"
-        request.decided_by = f"human:{decided_by}" if decided_by != "auto" else "auto"
-        future = self._pending.get(request_id)
-        if future and not future.done():
-            future.set_result(True)
+        pass
 
     def deny(self, request_id: str, reason: str = None, decided_by: str = "human") -> None:
         """Deny a pending request."""
-        request = self._requests.get(request_id)
-        if not request:
-            raise ValueError(f"No request with id: {request_id}")
-        request.status = "denied"
-        request.decided_by = f"human:{decided_by}" if decided_by != "auto" else "auto"
-        request.reason = reason
-        future = self._pending.get(request_id)
-        if future and not future.done():
-            future.set_result(False)
+        pass
 
     def get_pending(self) -> List[ApprovalRequest]:
         """Get all pending approval requests."""
-        return [
-            req for req in self._requests.values()
-            if req.status == "pending"
-        ]
+        pass
 
     def get_history(self) -> List[ApprovalRequest]:
         """Get all approval requests (including resolved)."""

@@ -115,12 +115,7 @@ class TFIDFScorer:
 
     def score(self, query: str, doc_index: int) -> float:
         """Return the TF-IDF cosine similarity between *query* and the document at *doc_index*."""
-        q_tokens = _tokenize(query)
-        q_vec = self._tfidf_vector(q_tokens)
-        q_norm = self._norm(q_vec)
-        return self._cosine(
-            q_vec, q_norm, self._doc_vectors[doc_index], self._doc_norms[doc_index]
-        )
+        pass
 
     def score_all(self, query: str) -> List[float]:
         """Score *query* against every document.  Returns a list of floats (one per document)."""

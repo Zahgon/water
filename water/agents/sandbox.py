@@ -126,57 +126,10 @@ class InMemorySandbox(SandboxBackend):
     @staticmethod
     def _check_imports(code: str) -> None:
         """Parse code AST and reject any import statements."""
-        tree = ast.parse(code)
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.Import, ast.ImportFrom)):
-                raise ValueError("Import statements are not allowed in sandbox")
+        pass
 
     def _run_code(self, code: str, config: SandboxConfig) -> SandboxResult:
-        stdout_capture = io.StringIO()
-        stderr_capture = io.StringIO()
-
-        namespace: Dict[str, Any] = {
-            "__builtins__": _SAFE_BUILTINS,
-            "__name__": "__sandbox__",
-        }
-
-        start_time = time.monotonic()
-        exit_code = 0
-
-        old_stdout = sys.stdout
-        old_stderr = sys.stderr
-
-        try:
-            self._check_imports(code)
-            sys.stdout = stdout_capture
-            sys.stderr = stderr_capture
-            exec(code, namespace)
-        except Exception as e:
-            exit_code = 1
-            stderr_capture.write(traceback.format_exc())
-        finally:
-            sys.stdout = old_stdout
-            sys.stderr = old_stderr
-
-        execution_time = time.monotonic() - start_time
-
-        stdout_text = stdout_capture.getvalue()
-        stderr_text = stderr_capture.getvalue()
-
-        if config.max_output_size:
-            stdout_text = stdout_text[:config.max_output_size]
-            stderr_text = stderr_text[:config.max_output_size]
-
-        return_value = namespace.get("__result__", None)
-
-        return SandboxResult(
-            stdout=stdout_text,
-            stderr=stderr_text,
-            return_value=return_value,
-            exit_code=exit_code,
-            execution_time=execution_time,
-            timed_out=False,
-        )
+        pass
 
 
 class SubprocessSandbox(SandboxBackend):
@@ -320,109 +273,7 @@ class DockerSandbox(SandboxBackend):
         )
 
     def _run_in_container(self, code: str, config: SandboxConfig) -> SandboxResult:
-        client = self._get_client()
-
-        # Write code to a temp file on the host
-        tmp_dir = tempfile.mkdtemp()
-        code_path = os.path.join(tmp_dir, "code.py")
-
-        wrapper = (
-            "import json, sys\n"
-            "__result__ = None\n"
-            + code
-            + "\n"
-            "if __result__ is not None:\n"
-            "    print('__SANDBOX_RESULT__:' + json.dumps(__result__), file=sys.stderr)\n"
-        )
-
-        with open(code_path, "w") as f:
-            f.write(wrapper)
-
-        mem_limit = f"{config.max_memory_mb}m"
-        environment = config.env_vars or {}
-
-        start_time = time.monotonic()
-        timed_out = False
-
-        container = None
-        try:
-            container = client.containers.run(
-                self.image,
-                command=["python", "/sandbox/code.py"],
-                volumes={tmp_dir: {"bind": "/sandbox", "mode": "ro"}},
-                mem_limit=mem_limit,
-                network_disabled=True,
-                detach=True,
-                environment=environment,
-            )
-
-            try:
-                result = container.wait(timeout=config.timeout)
-                exit_code = result.get("StatusCode", 1)
-            except Exception:
-                logger.warning("Docker container wait failed or timed out, killing container", exc_info=True)
-                container.kill()
-                timed_out = True
-                exit_code = 1
-
-            stdout_text = container.logs(stdout=True, stderr=False).decode(
-                "utf-8", errors="replace"
-            )
-            stderr_text = container.logs(stdout=False, stderr=True).decode(
-                "utf-8", errors="replace"
-            )
-
-        except Exception as e:
-            logger.exception("Docker sandbox execution failed")
-            stdout_text = ""
-            stderr_text = str(e)
-            exit_code = 1
-        finally:
-            if container:
-                try:
-                    container.remove(force=True)
-                except Exception:
-                    logger.warning(
-                        "Failed to remove Docker container %s",
-                        getattr(container, "id", "unknown"),
-                        exc_info=True,
-                    )
-            # Clean up temp dir
-            import shutil
-            shutil.rmtree(tmp_dir, ignore_errors=True)
-
-        execution_time = time.monotonic() - start_time
-
-        # Extract __result__
-        return_value = None
-        filtered_stderr_lines = []
-        for line in stderr_text.splitlines():
-            if line.startswith("__SANDBOX_RESULT__:"):
-                import json
-                try:
-                    return_value = json.loads(line[len("__SANDBOX_RESULT__:"):])
-                except json.JSONDecodeError:
-                    logger.warning("Failed to decode Docker sandbox result JSON: %s", line)
-                    pass
-            else:
-                filtered_stderr_lines.append(line)
-        stderr_text = "\n".join(filtered_stderr_lines)
-
-        if config.max_output_size:
-            stdout_text = stdout_text[:config.max_output_size]
-            stderr_text = stderr_text[:config.max_output_size]
-
-        if timed_out:
-            stderr_text = "Execution timed out"
-
-        return SandboxResult(
-            stdout=stdout_text,
-            stderr=stderr_text,
-            return_value=return_value,
-            exit_code=exit_code,
-            execution_time=execution_time,
-            timed_out=timed_out,
-        )
+        pass
 
 
 # Default schemas for sandboxed tasks

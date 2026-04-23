@@ -51,8 +51,8 @@ class Middleware:
 
     async def before_task(self, task_id: str, data: dict, context: Any) -> dict:
         """Called before each task executes. Return (possibly modified) data."""
-        return data
+        pass
 
     async def after_task(self, task_id: str, data: dict, result: dict, context: Any) -> dict:
         """Called after each task executes. Return (possibly modified) result."""
-        return result
+        pass

@@ -78,21 +78,10 @@ class InMemoryCache(TaskCache):
             return value
 
     def set(self, key: str, value: Any, ttl: Optional[float] = None) -> None:
-        with self._lock:
-            expire_at = (time.monotonic() + ttl) if ttl is not None else None
-            # If key already exists, remove it first so it moves to end
-            if key in self._store:
-                del self._store[key]
-            self._store[key] = (value, expire_at)
-            # Enforce max_size
-            if len(self._store) > self.max_size:
-                self.cleanup()
-            while len(self._store) > self.max_size:
-                self._store.popitem(last=False)
+        pass
 
     def has(self, key: str) -> bool:
-        with self._lock:
-            return not self._is_expired(key)
+        pass
 
     def clear(self) -> None:
         with self._lock:
@@ -100,13 +89,7 @@ class InMemoryCache(TaskCache):
 
     def cleanup(self) -> None:
         """Remove all expired entries from the cache."""
-        now = time.monotonic()
-        expired_keys = [
-            k for k, (_, expire_at) in self._store.items()
-            if expire_at is not None and now >= expire_at
-        ]
-        for k in expired_keys:
-            del self._store[k]
+        pass
 
 
 # ---------------------------------------------------------------------------

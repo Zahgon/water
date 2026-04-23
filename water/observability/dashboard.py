@@ -28,22 +28,7 @@ class FlowDashboard:
 
     async def get_stats(self) -> Dict[str, Any]:
         """Return JSON-friendly statistics about flow executions."""
-        sessions: List[FlowSession] = await self.storage.list_sessions()
-        by_status: Dict[str, int] = {}
-        for s in sessions:
-            key = s.status.value if isinstance(s.status, FlowStatus) else s.status
-            by_status[key] = by_status.get(key, 0) + 1
-
-        sorted_sessions = sorted(
-            sessions, key=lambda s: s.created_at, reverse=True
-        )
-        recent = [s.to_dict() for s in sorted_sessions[:10]]
-
-        return {
-            "total_sessions": len(sessions),
-            "by_status": by_status,
-            "recent_sessions": recent,
-        }
+        pass
 
     async def get_sessions_list(
         self,
@@ -52,36 +37,13 @@ class FlowDashboard:
         offset: int = 0,
     ) -> Dict[str, Any]:
         """Return a paginated list of sessions."""
-        sessions: List[FlowSession] = await self.storage.list_sessions(
-            flow_id=flow_id
-        )
-        sorted_sessions = sorted(
-            sessions, key=lambda s: s.created_at, reverse=True
-        )
-        total = len(sorted_sessions)
-        page = sorted_sessions[offset : offset + limit]
-        return {
-            "total": total,
-            "limit": limit,
-            "offset": offset,
-            "sessions": [s.to_dict() for s in page],
-        }
+        pass
 
     async def get_session_detail(
         self, execution_id: str
     ) -> Optional[Dict[str, Any]]:
         """Return full session detail including task runs."""
-        session = await self.storage.get_session(execution_id)
-        if session is None:
-            return None
-
-        task_runs: List[TaskRun] = await self.storage.get_task_runs(
-            execution_id
-        )
-        return {
-            **session.to_dict(),
-            "task_runs": [tr.to_dict() for tr in task_runs],
-        }
+        pass
 
     def get_flows_summary(self, flows: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Return summary info for each registered flow.
@@ -89,17 +51,11 @@ class FlowDashboard:
         Args:
             flows: Mapping of flow_id -> Flow object (as kept by FlowServer).
         """
-        result = []
-        for flow_id, flow in flows.items():
-            result.append({
-                "id": flow_id,
-                "description": getattr(flow, "description", ""),
-            })
-        return result
+        pass
 
     def get_spa_html(self) -> str:
         """Return the single-page application HTML string."""
-        return _SPA_HTML
+        pass
 
 
 # ----------------------------------------------------------------------

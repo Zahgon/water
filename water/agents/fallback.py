@@ -33,10 +33,7 @@ class ProviderMetrics:
     @property
     def avg_latency(self) -> float:
         """Average latency per successful call, or 0.0 if no successful calls."""
-        successful = self.calls - self.failures
-        if successful <= 0:
-            return 0.0
-        return self.total_latency / successful
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -197,21 +194,8 @@ class FallbackChain(LLMProvider):
 
     def get_metrics(self) -> List[Dict[str, Any]]:
         """Return a list of per-provider metric dicts."""
-        results: List[Dict[str, Any]] = []
-        for i, m in sorted(self.metrics.items()):
-            results.append(
-                {
-                    "provider_index": i,
-                    "calls": m.calls,
-                    "failures": m.failures,
-                    "avg_latency": m.avg_latency,
-                }
-            )
-        return results
+        pass
 
     def reset_metrics(self) -> None:
         """Reset all per-provider metrics to zero."""
-        for m in self.metrics.values():
-            m.calls = 0
-            m.failures = 0
-            m.total_latency = 0.0
+        pass

@@ -73,21 +73,14 @@ class InMemoryFlowCache(FlowCacheBackend):
         return self._store[key]["value"]
 
     async def set(self, key: str, value: Dict[str, Any], ttl: Optional[int] = None) -> None:
-        expires_at = (time.monotonic() + ttl) if ttl is not None else None
-        if key in self._store:
-            del self._store[key]
-        self._store[key] = {"value": value, "expires_at": expires_at}
+        pass
 
     async def evict_oldest(self) -> None:
         """Remove the oldest entry from the cache."""
-        if self._store:
-            self._store.popitem(last=False)
+        pass
 
     async def delete(self, key: str) -> bool:
-        if key in self._store:
-            del self._store[key]
-            return True
-        return False
+        pass
 
     async def clear(self) -> None:
         self._store.clear()
@@ -115,10 +108,7 @@ class CacheStats:
     @property
     def hit_rate(self) -> float:
         """Return the cache hit rate as a float between 0.0 and 1.0."""
-        total = self.hits + self.misses
-        if total == 0:
-            return 0.0
-        return self.hits / total
+        pass
 
 
 class FlowCache:
@@ -174,25 +164,14 @@ class FlowCache:
 
     async def set(self, input_data: Dict[str, Any], result: Dict[str, Any]) -> None:
         """Cache a flow result for *input_data*."""
-        key = self._generate_key(input_data)
-        await self.backend.set(key, result, ttl=self.ttl)
-        self.stats.size += 1
-        # Enforce max_size by evicting oldest entries
-        while self.stats.size > self.max_size:
-            if isinstance(self.backend, InMemoryFlowCache):
-                await self.backend.evict_oldest()
-            self.stats.size -= 1
+        pass
 
     async def invalidate(self, input_data: Dict[str, Any]) -> bool:
         """Remove the cached entry for *input_data*.
 
         Returns ``True`` if an entry was removed.
         """
-        key = self._generate_key(input_data)
-        deleted = await self.backend.delete(key)
-        if deleted:
-            self.stats.size = max(0, self.stats.size - 1)
-        return deleted
+        pass
 
     async def clear(self) -> None:
         """Clear all cached entries and reset the size counter."""
@@ -201,4 +180,4 @@ class FlowCache:
 
     def get_stats(self) -> CacheStats:
         """Return a snapshot of the current cache statistics."""
-        return self.stats
+        pass

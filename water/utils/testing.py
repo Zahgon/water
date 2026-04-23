@@ -63,53 +63,25 @@ class MockTask(Task):
 
     def _execute(self, params: Dict[str, Any], context: Any = None) -> Dict[str, Any]:
         """Record the call and return the configured response."""
-        input_data = params.get("input_data", params)
-        self.call_count += 1
-        self.calls.append(input_data)
-        self.last_call = input_data
-
-        if self._side_effect is not None:
-            if isinstance(self._side_effect, type) and issubclass(self._side_effect, BaseException):
-                raise self._side_effect()
-            if isinstance(self._side_effect, BaseException):
-                raise self._side_effect
-            if callable(self._side_effect):
-                return self._side_effect(input_data)
-
-        if self._return_value is not None:
-            return self._return_value
-
-        return {}
+        pass
 
     # -- Assertion helpers --------------------------------------------------
 
     def reset(self) -> None:
         """Clear all tracking state."""
-        self.call_count = 0
-        self.calls = []
-        self.last_call = None
+        pass
 
     def assert_called(self) -> None:
         """Raise ``AssertionError`` if the task was never called."""
-        if self.call_count == 0:
-            raise AssertionError(f"MockTask '{self.id}' was never called")
+        pass
 
     def assert_called_with(self, expected_data: Dict[str, Any]) -> None:
         """Raise ``AssertionError`` if the last call's input_data differs."""
-        if self.last_call is None:
-            raise AssertionError(f"MockTask '{self.id}' was never called")
-        if self.last_call != expected_data:
-            raise AssertionError(
-                f"MockTask '{self.id}' last called with {self.last_call}, "
-                f"expected {expected_data}"
-            )
+        pass
 
     def assert_call_count(self, n: int) -> None:
         """Raise ``AssertionError`` if the call count does not match ``n``."""
-        if self.call_count != n:
-            raise AssertionError(
-                f"MockTask '{self.id}' called {self.call_count} time(s), expected {n}"
-            )
+        pass
 
 
 class FlowTestRunner:
@@ -132,7 +104,7 @@ class FlowTestRunner:
     @property
     def result(self) -> Optional[Dict[str, Any]]:
         """The result of the last ``run`` invocation, or ``None``."""
-        return self._result
+        pass
 
     @property
     def error(self) -> Optional[Exception]:
@@ -156,55 +128,22 @@ class FlowTestRunner:
         error_type: Type[Exception] = Exception,
     ) -> Exception:
         """Run the flow, asserting that it raises ``error_type``."""
-        self._result = None
-        self._error = None
-        try:
-            self._result = await self._flow.run(input_data)
-        except Exception as exc:
-            self._error = exc
-            if not isinstance(exc, error_type):
-                raise AssertionError(
-                    f"Expected {error_type.__name__}, got {type(exc).__name__}: {exc}"
-                ) from exc
-            return exc
-        raise AssertionError(
-            f"Expected {error_type.__name__} but flow completed successfully"
-        )
+        pass
 
     # -- Assertion helpers --------------------------------------------------
 
     def assert_completed(self) -> None:
         """Assert the last run succeeded (no error, result present)."""
-        if self._error is not None:
-            raise AssertionError(
-                f"Expected flow to complete but it raised {type(self._error).__name__}: {self._error}"
-            )
-        if self._result is None:
-            raise AssertionError("Flow has not been run yet")
+        pass
 
     def assert_failed(self) -> None:
         """Assert the last run failed (error was captured)."""
-        if self._error is None:
-            raise AssertionError("Expected flow to fail but it completed successfully")
+        pass
 
     def assert_result_contains(self, key: str, value: Any = None) -> None:
         """Assert the result dict contains ``key``, optionally with ``value``."""
-        if self._result is None:
-            raise AssertionError("No result available — flow has not been run or it failed")
-        if key not in self._result:
-            raise AssertionError(
-                f"Result does not contain key '{key}'. Keys: {list(self._result.keys())}"
-            )
-        if value is not None and self._result[key] != value:
-            raise AssertionError(
-                f"Result['{key}'] = {self._result[key]!r}, expected {value!r}"
-            )
+        pass
 
     def assert_result_equals(self, expected: Dict[str, Any]) -> None:
         """Assert the result dict equals ``expected`` exactly."""
-        if self._result is None:
-            raise AssertionError("No result available — flow has not been run or it failed")
-        if self._result != expected:
-            raise AssertionError(
-                f"Result {self._result} does not equal expected {expected}"
-            )
+        pass

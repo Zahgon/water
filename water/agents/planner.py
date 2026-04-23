@@ -69,10 +69,7 @@ class TaskRegistry:
 
     def list_tasks(self) -> List[Dict[str, str]]:
         """Return a list of ``{"name": ..., "description": ...}`` dicts."""
-        return [
-            {"name": n, "description": self._descriptions[n]}
-            for n in self._tasks
-        ]
+        pass
 
     def get_task_descriptions(self) -> str:
         """Format task descriptions as a bullet list for LLM context."""
@@ -105,12 +102,7 @@ class PlannerAgent:
     # -- helpers ------------------------------------------------------------
 
     def _default_system_prompt(self) -> str:
-        return (
-            "You are a task planner. Given a goal and available tasks, "
-            "output a JSON plan with steps to achieve the goal.\n"
-            "Available tasks:\n{tasks}\n\n"
-            'Respond with JSON: {{"steps": [{{"task": "task_name", "input": {{...}}}}], "reasoning": "..."}}'
-        )
+        pass
 
     def _parse_plan(self, response: str) -> ExecutionPlan:
         """Parse an LLM response string into an :class:`ExecutionPlan`."""
@@ -212,8 +204,7 @@ class PlannerAgent:
         initial_data: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Plan and execute in one call."""
-        plan = await self.plan(goal)
-        return await self.execute_plan(plan, initial_data)
+        pass
 
 
 # ---------------------------------------------------------------------------

@@ -78,64 +78,7 @@ class BenchmarkReport:
         Returns:
             Formatted leaderboard string.
         """
-        if not self.results:
-            return "No results."
-
-        # Group results by provider and benchmark prefix
-        provider_scores: Dict[str, Dict[str, List[float]]] = {}
-        benchmarks_seen: List[str] = []
-
-        for r in self.results:
-            # Extract benchmark name from case_id (format: "benchmark_name/case_id")
-            parts = r.case_id.split("/", 1)
-            bench_name = parts[0] if len(parts) > 1 else "default"
-
-            if bench_name not in benchmarks_seen:
-                benchmarks_seen.append(bench_name)
-
-            provider_scores.setdefault(r.provider_name, {})
-            provider_scores[r.provider_name].setdefault(bench_name, []).append(r.score)
-
-        # Build table
-        col_width = max(14, *(len(b) for b in benchmarks_seen)) + 2
-        provider_width = max(16, *(len(p) for p in provider_scores)) + 2
-
-        header = f"{'Provider':<{provider_width}}"
-        for b in benchmarks_seen:
-            header += f"| {b:<{col_width}}"
-        header += f"| {'Avg':<8}| {'Avg Latency':<14}"
-
-        sep = "-" * len(header)
-        lines = [sep, header, sep]
-
-        for provider, bench_map in sorted(provider_scores.items()):
-            row = f"{provider:<{provider_width}}"
-            all_scores: List[float] = []
-            for b in benchmarks_seen:
-                scores = bench_map.get(b, [])
-                if scores:
-                    avg = sum(scores) / len(scores)
-                    all_scores.extend(scores)
-                    row += f"| {avg * 100:>{col_width - 2}.1f}% "
-                else:
-                    row += f"| {'N/A':>{col_width - 1}} "
-
-            overall_avg = sum(all_scores) / len(all_scores) if all_scores else 0.0
-            row += f"| {overall_avg * 100:>5.1f}% "
-
-            # Average latency for this provider
-            provider_results = [r for r in self.results if r.provider_name == provider]
-            avg_latency = (
-                sum(r.latency_ms for r in provider_results) / len(provider_results)
-                if provider_results
-                else 0.0
-            )
-            row += f"| {avg_latency:>10.1f} ms "
-
-            lines.append(row)
-
-        lines.append(sep)
-        return "\n".join(lines)
+        pass
 
     def summary(self) -> Dict[str, Any]:
         """Structured summary of results."""
@@ -176,22 +119,7 @@ class BenchmarkReport:
 
     def export(self, path: str) -> None:
         """Export results to a JSON file."""
-        data = {
-            "summary": self.summary(),
-            "results": [
-                {
-                    "case_id": r.case_id,
-                    "provider_name": r.provider_name,
-                    "output": r.output,
-                    "score": r.score,
-                    "latency_ms": r.latency_ms,
-                    "error": r.error,
-                }
-                for r in self.results
-            ],
-        }
-        with open(path, "w") as f:
-            json.dump(data, f, indent=2, default=str)
+        pass
 
 
 class BenchmarkRunner:

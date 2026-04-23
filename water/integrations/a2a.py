@@ -189,7 +189,7 @@ class A2AServer:
 
     def get_agent_card(self) -> dict:
         """Return the agent card for discovery."""
-        return self.card.to_dict()
+        pass
 
     async def handle_request(self, request: dict) -> dict:
         """
@@ -197,95 +197,24 @@ class A2AServer:
 
         Supports: tasks/send, tasks/get, tasks/cancel, agent/info
         """
-        method = request.get("method", "")
-        params = request.get("params", {})
-        req_id = request.get("id", str(uuid.uuid4()))
-
-        handlers = {
-            "agent/info": self._handle_agent_info,
-            "tasks/send": self._handle_tasks_send,
-            "tasks/get": self._handle_tasks_get,
-            "tasks/cancel": self._handle_tasks_cancel,
-        }
-
-        handler = handlers.get(method)
-        if not handler:
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {"code": -32601, "message": f"Method not found: {method}"},
-            }
-
-        try:
-            result = await handler(params)
-            return {"jsonrpc": "2.0", "id": req_id, "result": result}
-        except Exception as e:
-            logger.exception("A2A request handler failed for method '%s'", method)
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {"code": -32000, "message": str(e)},
-            }
+        pass
 
     async def _handle_agent_info(self, params: dict) -> dict:
-        return self.card.to_dict()
+        pass
 
     async def _handle_tasks_send(self, params: dict) -> dict:
-        task_id = params.get("id", str(uuid.uuid4()))
-        messages = params.get("messages", [])
-
-        task = A2ATask(id=task_id)
-        task.messages = [A2AMessage.from_dict(m) for m in messages]
-        task.state = TaskState.WORKING
-        self._tasks[task_id] = task
-
-        # Extract input from messages
-        input_data = self._extract_input(task.messages)
-
-        try:
-            result = await self.flow.run(input_data)
-            task.state = TaskState.COMPLETED
-            task.result = result
-            task.updated_at = datetime.now(timezone.utc).isoformat()
-
-            # Add agent response message
-            response_parts = [MessagePart.data(result)]
-            task.messages.append(A2AMessage(role="agent", parts=response_parts))
-        except Exception as e:
-            logger.exception("A2A task '%s' failed during flow execution", task_id)
-            task.state = TaskState.FAILED
-            task.error = str(e)
-            task.updated_at = datetime.now(timezone.utc).isoformat()
-
-        return task.to_dict()
+        pass
 
     async def _handle_tasks_get(self, params: dict) -> dict:
-        task_id = params.get("id", "")
-        task = self._tasks.get(task_id)
-        if not task:
-            raise ValueError(f"Task not found: {task_id}")
-        return task.to_dict()
+        pass
 
     async def _handle_tasks_cancel(self, params: dict) -> dict:
-        task_id = params.get("id", "")
-        task = self._tasks.get(task_id)
-        if not task:
-            raise ValueError(f"Task not found: {task_id}")
-        task.state = TaskState.CANCELED
-        task.updated_at = datetime.now(timezone.utc).isoformat()
-        return task.to_dict()
+        pass
 
     @staticmethod
     def _extract_input(messages: List[A2AMessage]) -> dict:
         """Extract input data from A2A messages."""
-        for msg in messages:
-            if msg.role == "user":
-                for part in msg.parts:
-                    if part.kind == "data" and isinstance(part.content, dict):
-                        return part.content
-                    if part.kind == "text":
-                        return {"prompt": part.content}
-        return {}
+        pass
 
     def add_routes(self, app: Any) -> None:
         """
@@ -295,20 +224,7 @@ class A2AServer:
         - GET /.well-known/agent.json
         - POST /a2a
         """
-        from fastapi import Request
-        from fastapi.responses import JSONResponse
-
-        server = self
-
-        @app.get("/.well-known/agent.json")
-        async def agent_card():
-            return JSONResponse(content=server.get_agent_card())
-
-        @app.post("/a2a")
-        async def a2a_endpoint(request: Request):
-            body = await request.json()
-            response = await server.handle_request(body)
-            return JSONResponse(content=response)
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -335,21 +251,7 @@ class A2AClient:
 
     async def discover(self) -> dict:
         """Fetch the agent card from the remote agent."""
-        import urllib.request
-        import urllib.error
-
-        url = f"{self.agent_url}/.well-known/agent.json"
-        headers = {"Accept": "application/json"}
-        if self.auth_token:
-            headers["Authorization"] = f"Bearer {self.auth_token}"
-
-        req = urllib.request.Request(url, headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                self._agent_card = json.loads(resp.read().decode())
-                return self._agent_card
-        except urllib.error.URLError as e:
-            raise ConnectionError(f"Failed to discover agent at {url}: {e}")
+        pass
 
     async def send_task(
         self,
@@ -421,81 +323,11 @@ class A2AClient:
 
     async def get_task(self, task_id: str) -> A2ATask:
         """Get the status of a previously submitted task."""
-        import urllib.request
-        import urllib.error
-
-        payload = {
-            "jsonrpc": "2.0",
-            "id": str(uuid.uuid4()),
-            "method": "tasks/get",
-            "params": {"id": task_id},
-        }
-
-        url = f"{self.agent_url}/a2a"
-        headers = {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        }
-        if self.auth_token:
-            headers["Authorization"] = f"Bearer {self.auth_token}"
-
-        body = json.dumps(payload).encode()
-        req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                response = json.loads(resp.read().decode())
-        except urllib.error.URLError as e:
-            raise ConnectionError(f"Failed to get task from {url}: {e}")
-
-        if "error" in response:
-            raise RuntimeError(
-                f"A2A error: {response['error'].get('message', 'Unknown error')}"
-            )
-
-        result = response.get("result", {})
-        task = A2ATask(
-            id=result.get("id", ""),
-            state=TaskState(result.get("state", "submitted")),
-        )
-        task.result = result.get("result")
-        task.error = result.get("error")
-        return task
+        pass
 
     async def cancel_task(self, task_id: str) -> A2ATask:
         """Cancel a previously submitted task."""
-        import urllib.request
-        import urllib.error
-
-        payload = {
-            "jsonrpc": "2.0",
-            "id": str(uuid.uuid4()),
-            "method": "tasks/cancel",
-            "params": {"id": task_id},
-        }
-
-        url = f"{self.agent_url}/a2a"
-        headers = {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        }
-        if self.auth_token:
-            headers["Authorization"] = f"Bearer {self.auth_token}"
-
-        body = json.dumps(payload).encode()
-        req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                response = json.loads(resp.read().decode())
-        except urllib.error.URLError as e:
-            raise ConnectionError(f"Failed to cancel task at {url}: {e}")
-
-        result = response.get("result", {})
-        return A2ATask(
-            id=result.get("id", ""),
-            state=TaskState(result.get("state", "canceled")),
-        )
+        pass
 
 
 # ---------------------------------------------------------------------------

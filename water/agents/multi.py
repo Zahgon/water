@@ -46,7 +46,7 @@ class SharedContext:
 
     def set(self, key: str, value: Any) -> None:
         """Store a value in the shared state."""
-        self._state[key] = value
+        pass
 
     def get(self, key: str, default: Any = None) -> Any:
         """Retrieve a value from the shared state."""
@@ -54,12 +54,7 @@ class SharedContext:
 
     def add_message(self, from_agent: str, to_agent: str, content: Any) -> None:
         """Send a message from one agent to another."""
-        self._messages.append({
-            "from": from_agent,
-            "to": to_agent,
-            "content": content,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        })
+        pass
 
     def get_messages(self, agent_name: str = None) -> List[Dict[str, Any]]:
         """Get messages, optionally filtered by recipient agent name."""
@@ -217,8 +212,7 @@ class AgentOrchestrator:
         orchestrator = self
 
         async def _execute(params, context):
-            input_data = params["input_data"]
-            return await orchestrator.run(input_data)
+            pass
 
         return Task(
             id="agent_orchestrator",

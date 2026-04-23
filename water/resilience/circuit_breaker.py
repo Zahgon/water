@@ -66,8 +66,4 @@ class CircuitBreaker:
     @property
     def state(self) -> str:
         """Return the current state: 'closed', 'open', or 'half_open'."""
-        # Check for transition to half_open on read
-        if self._state == "open" and self._opened_at is not None:
-            if time.monotonic() - self._opened_at >= self.recovery_timeout:
-                self._state = "half_open"
-        return self._state
+        pass

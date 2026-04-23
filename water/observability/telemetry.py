@@ -68,51 +68,25 @@ class TelemetryManager:
 
     @property
     def is_active(self) -> bool:
-        return self.enabled and self._tracer is not None
+        pass
 
     @contextmanager
     def flow_span(self, flow_id: str, **attributes):
         """Create a span for a flow execution."""
-        if not self.is_active:
-            yield None
-            return
-
-        with self._tracer.start_as_current_span(
-            f"flow:{flow_id}",
-            attributes={"water.flow_id": flow_id, **attributes},
-        ) as span:
-            yield span
+        pass
 
     @contextmanager
     def task_span(self, task_id: str, flow_id: str, attempt: int = 1, **attributes):
         """Create a span for a task execution."""
-        if not self.is_active:
-            yield None
-            return
-
-        with self._tracer.start_as_current_span(
-            f"task:{task_id}",
-            attributes={
-                "water.task_id": task_id,
-                "water.flow_id": flow_id,
-                "water.attempt": attempt,
-                **attributes,
-            },
-        ) as span:
-            yield span
+        pass
 
     def record_error(self, span, error: Exception) -> None:
         """Record an error on a span."""
-        if not self.is_active or span is None:
-            return
-        span.set_status(StatusCode.ERROR, str(error))
-        span.record_exception(error)
+        pass
 
     def set_success(self, span) -> None:
         """Mark a span as successful."""
-        if not self.is_active or span is None:
-            return
-        span.set_status(StatusCode.OK)
+        pass
 
 
 class NoOpTelemetry(TelemetryManager):

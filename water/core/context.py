@@ -101,15 +101,7 @@ class ExecutionContext:
             TypeError: If *service_type* is provided and the service is not
                 an instance of that type
         """
-        if name not in self._services:
-            raise KeyError(f"Service '{name}' not found. Available services: {list(self._services.keys())}")
-        service = self._services[name]
-        if service_type is not None and not isinstance(service, service_type):
-            raise TypeError(
-                f"Service '{name}' is of type {type(service).__name__}, "
-                f"expected {service_type.__name__}"
-            )
-        return service
+        pass
 
     def has_service(self, name: str) -> bool:
         """
@@ -121,7 +113,7 @@ class ExecutionContext:
         Returns:
             True if the service is registered, False otherwise
         """
-        return name in self._services
+        pass
 
     def add_task_output(self, task_id: str, output: OutputData) -> None:
         """
@@ -131,16 +123,7 @@ class ExecutionContext:
             task_id: Identifier of the completed task
             output: Output data from the task
         """
-        self._task_outputs[task_id] = output
-
-        step_info = {
-            "step_number": self.step_number,
-            "task_id": task_id,
-            "output": output,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "attempt_number": self.attempt_number
-        }
-        self._step_history.append(step_info)
+        pass
 
     def get_task_output(self, task_id: str) -> Optional[OutputData]:
         """
@@ -152,7 +135,7 @@ class ExecutionContext:
         Returns:
             Task output data, or None if task hasn't executed
         """
-        return self._task_outputs.get(task_id)
+        pass
 
     def get_all_task_outputs(self) -> Dict[str, OutputData]:
         """
@@ -161,7 +144,7 @@ class ExecutionContext:
         Returns:
             Dictionary mapping task IDs to their output data
         """
-        return self._task_outputs.copy()
+        pass
 
     def get_step_history(self) -> List[Dict[str, Any]]:
         """
@@ -170,7 +153,7 @@ class ExecutionContext:
         Returns:
             List of step execution records with timestamps and outputs
         """
-        return self._step_history.copy()
+        pass
 
     def create_child_context(
         self,
@@ -191,24 +174,7 @@ class ExecutionContext:
         Returns:
             New ExecutionContext instance for the child task
         """
-        child_context = ExecutionContext(
-            flow_id=self.flow_id,
-            execution_id=self.execution_id,
-            task_id=task_id,
-            step_number=step_number or (self.step_number + 1),
-            attempt_number=attempt_number,
-            flow_metadata=self.flow_metadata,
-            input_data=self.initial_input
-        )
-
-        # Deep-copy mutable state so parallel child tasks cannot mutate
-        # each other's data or the parent's data.
-        child_context._task_outputs = copy.deepcopy(self._task_outputs)
-        child_context._step_history = copy.deepcopy(self._step_history)
-        child_context._services = copy.deepcopy(self._services)
-        child_context.execution_start_time = self.execution_start_time
-
-        return child_context
+        pass
 
     def to_dict(self) -> Dict[str, Any]:
         """

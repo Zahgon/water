@@ -110,8 +110,7 @@ class Flow:
         Returns:
             Self for method chaining.
         """
-        self.middleware.append(middleware)
-        return self
+        pass
 
     def inject(self, name: str, service: Any) -> 'Flow':
         """
@@ -127,8 +126,7 @@ class Flow:
         Returns:
             Self for method chaining
         """
-        self._services[name] = service
-        return self
+        pass
 
     def set_metadata(self, key: str, value: Any) -> 'Flow':
         """
@@ -141,8 +139,7 @@ class Flow:
         Returns:
             Self for method chaining
         """
-        self.metadata[key] = value
-        return self
+        pass
 
     def then(self, task: Any, when: Optional[ConditionFunction] = None, fallback: Any = None) -> 'Flow':
         """
@@ -197,19 +194,7 @@ class Flow:
             RuntimeError: If flow is already registered
             ValueError: If task is None or over is empty
         """
-        self._validate_registration_state()
-        task = self._coerce_task(task)
-        self._validate_task(task)
-        if not over:
-            raise ValueError("Map 'over' key cannot be empty")
-
-        node: ExecutionNode = {
-            "type": NodeType.MAP.value,
-            "task": task,
-            "over": over,
-        }
-        self._tasks.append(node)
-        return self
+        pass
 
     def dag(self, tasks: List[Any], dependencies: Dict[str, List[str]] = None) -> 'Flow':
         """
@@ -384,53 +369,7 @@ class Flow:
         Returns:
             Self for method chaining.
         """
-        self._validate_registration_state()
-
-        if max_iterations <= 0:
-            raise ValueError(f"Flow: max_iterations must be > 0, got {max_iterations}")
-
-        # Handle stop tool injection
-        actual_tools = tools
-        if stop_tool:
-            from water.agents.tools import Tool, Toolkit
-            done_tool = Tool(
-                name="__done__",
-                description="Call this tool when you have completed the task and want to provide your final answer.",
-                input_schema={
-                    "type": "object",
-                    "properties": {
-                        "final_answer": {"type": "string", "description": "Your final answer to the user's request"},
-                        "metadata": {"type": "object", "description": "Optional metadata about the result", "default": {}},
-                    },
-                    "required": ["final_answer"],
-                },
-                execute=lambda final_answer, metadata=None: {"final_answer": final_answer, "metadata": metadata or {}},
-            )
-            if actual_tools is None:
-                actual_tools = [done_tool]
-            elif isinstance(actual_tools, list):
-                actual_tools = actual_tools + [done_tool]
-            elif isinstance(actual_tools, Toolkit):
-                actual_tools = list(actual_tools) + [done_tool]
-
-        node = {
-            "type": "agentic_loop",
-            "provider": provider,
-            "tools": actual_tools,
-            "system_prompt": system_prompt,
-            "max_iterations": max_iterations,
-            "config": {
-                "prompt_template": prompt_template,
-                "temperature": temperature,
-                "max_tokens": max_tokens,
-                "on_step": on_step,
-                "on_tool_call": on_tool_call,
-                "stop_condition": stop_condition,
-                "observation_formatter": observation_formatter,
-            },
-        }
-        self._tasks.append(node)
-        return self
+        pass
 
     def try_catch(self, try_tasks, catch_handler=None, finally_handler=None) -> 'Flow':
         """
@@ -448,43 +387,7 @@ class Flow:
             RuntimeError: If flow is already registered
             ValueError: If try_tasks is empty or None
         """
-        self._validate_registration_state()
-
-        # Normalize to list
-        if not isinstance(try_tasks, list):
-            try_tasks = [try_tasks]
-
-        if not try_tasks:
-            raise ValueError("try_tasks cannot be empty")
-
-        coerced_tasks = [self._coerce_task(t) for t in try_tasks]
-        for task in coerced_tasks:
-            self._validate_task(task)
-
-        # Coerce catch/finally handlers if they are Tasks/Flows
-        if catch_handler is not None:
-            if hasattr(catch_handler, "execute"):
-                catch_handler = self._coerce_task(catch_handler)
-            elif not callable(catch_handler):
-                raise ValueError("catch_handler must be a task or callable")
-
-        if finally_handler is not None:
-            if hasattr(finally_handler, "execute"):
-                finally_handler = self._coerce_task(finally_handler)
-            elif not callable(finally_handler):
-                raise ValueError("finally_handler must be a task or callable")
-
-        node: ExecutionNode = {
-            "type": NodeType.TRY_CATCH.value,
-            "tasks": coerced_tasks,
-            "task": coerced_tasks[0] if len(coerced_tasks) == 1 else None,
-            "config": {
-                "catch_handler": catch_handler,
-                "finally_handler": finally_handler,
-            },
-        }
-        self._tasks.append(node)
-        return self
+        pass
 
     def on_error(self, handler) -> 'Flow':
         """
@@ -504,36 +407,7 @@ class Flow:
             RuntimeError: If flow is already registered
             ValueError: If handler is None or no tasks exist to wrap
         """
-        self._validate_registration_state()
-        if handler is None:
-            raise ValueError("Error handler cannot be None")
-        if not self._tasks:
-            raise ValueError("No tasks to wrap with error handler")
-
-        if hasattr(handler, "execute"):
-            handler = self._coerce_task(handler)
-
-        # Collect all existing task nodes as try_tasks for a single TRY_CATCH wrapper.
-        # We rebuild the flow graph as a single try-catch node wrapping the originals.
-        existing_tasks = list(self._tasks)
-        self._tasks.clear()
-
-        # Build an inner execution list — we store the original nodes and
-        # the engine will run them sequentially inside the try block.
-        # To keep it simple, we store the original nodes in config and
-        # re-use the engine's existing node dispatch.
-        node: ExecutionNode = {
-            "type": NodeType.TRY_CATCH.value,
-            "tasks": [],
-            "task": None,
-            "config": {
-                "catch_handler": handler,
-                "finally_handler": None,
-                "_wrapped_nodes": existing_tasks,
-            },
-        }
-        self._tasks.append(node)
-        return self
+        pass
 
     def as_task(
         self,
@@ -572,8 +446,7 @@ class Flow:
         sub_flow = self
 
         async def execute_sub_flow(params, context):
-            input_data = params["input_data"]
-            return await sub_flow.run(input_data)
+            pass
 
         return Task(
             id=f"subflow_{self.id}",
@@ -785,21 +658,7 @@ class Flow:
             RuntimeError: If no storage backend is configured
             ValueError: If session not found or not in a pausable state
         """
-        if not self.storage:
-            raise RuntimeError("Storage backend required for pause/resume")
-
-        from water.storage import FlowStatus
-        session = await self.storage.get_session(execution_id)
-        if not session:
-            raise ValueError(f"No session found for execution: {execution_id}")
-        if session.status != FlowStatus.RUNNING:
-            raise ValueError(
-                f"Cannot pause flow in '{session.status.value}' state "
-                f"(must be 'running')"
-            )
-
-        session.status = FlowStatus.PAUSED
-        await self.storage.save_session(session)
+        pass
 
     async def stop(self, execution_id: str) -> None:
         """
@@ -814,21 +673,7 @@ class Flow:
             RuntimeError: If no storage backend is configured
             ValueError: If session not found or not in a stoppable state
         """
-        if not self.storage:
-            raise RuntimeError("Storage backend required for stop")
-
-        from water.storage import FlowStatus
-        session = await self.storage.get_session(execution_id)
-        if not session:
-            raise ValueError(f"No session found for execution: {execution_id}")
-        if session.status not in (FlowStatus.RUNNING, FlowStatus.PAUSED):
-            raise ValueError(
-                f"Cannot stop flow in '{session.status.value}' state "
-                f"(must be 'running' or 'paused')"
-            )
-
-        session.status = FlowStatus.STOPPED
-        await self.storage.save_session(session)
+        pass
 
     async def resume(self, execution_id: str) -> OutputData:
         """
@@ -844,49 +689,7 @@ class Flow:
             RuntimeError: If no storage backend is configured or flow not registered
             ValueError: If session not found or not in 'paused' state
         """
-        if not self.storage:
-            raise RuntimeError("Storage backend required for resume")
-        if not self._registered:
-            raise RuntimeError("Flow must be registered before resuming")
-
-        from water.storage import FlowStatus
-        session = await self.storage.get_session(execution_id)
-        if not session:
-            raise ValueError(f"No session found for execution: {execution_id}")
-        if session.status != FlowStatus.PAUSED:
-            raise ValueError(
-                f"Cannot resume flow in '{session.status.value}' state "
-                f"(must be 'paused')"
-            )
-
-        # Check for version mismatch between paused session and current flow
-        if self.version:
-            import logging
-            _logger = logging.getLogger(__name__)
-            session_version = session.context_state.get("flow_version")
-            if session_version and session_version != self.version:
-                _logger.warning(
-                    f"Flow version mismatch on resume: session was paused with "
-                    f"v{session_version} but current flow is v{self.version}. "
-                    f"Execution may produce unexpected results."
-                )
-
-        resume_from = {
-            "execution_id": session.execution_id,
-            "node_index": session.current_node_index,
-            "data": session.current_data,
-            "context_state": session.context_state,
-        }
-
-        return await ExecutionEngine.run(
-            self._tasks,
-            session.input_data,
-            flow_id=self.id,
-            flow_metadata=self.metadata,
-            storage=self.storage,
-            resume_from=resume_from,
-            hooks=self.hooks,
-        )
+        pass
 
     async def get_session(self, execution_id: str):
         """
@@ -918,9 +721,7 @@ class Flow:
         Raises:
             RuntimeError: If no storage backend is configured
         """
-        if not self.storage:
-            raise RuntimeError("Storage backend required")
-        return await self.storage.get_task_runs(execution_id)
+        pass
 
     async def dry_run(self, input_data: InputData) -> Dict[str, Any]:
         """

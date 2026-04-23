@@ -23,7 +23,7 @@ class ToolUseBenchmark(Benchmark):
 
     @property
     def name(self) -> str:
-        return "tool_use"
+        pass
 
     def generate_cases(self) -> List[BenchmarkCase]:
         return [

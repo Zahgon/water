@@ -92,7 +92,7 @@ class EventEmitter:
 
     @property
     def subscriber_count(self) -> int:
-        return len(self._queues)
+        pass
 
 
 class EventSubscription:

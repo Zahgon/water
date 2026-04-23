@@ -55,9 +55,7 @@ class BatchResult(SerializableMixin):
     @property
     def success_rate(self) -> float:
         """Return the fraction of items that completed successfully."""
-        if self.total == 0:
-            return 0.0
-        return self.completed / self.total
+        pass
 
     def get_results(self) -> List[Optional[Dict[str, Any]]]:
         """Return results in order, ``None`` for failed items."""
@@ -65,11 +63,7 @@ class BatchResult(SerializableMixin):
 
     def get_errors(self) -> List[Dict[str, Any]]:
         """Return a list of ``{index, error}`` dicts for failed items."""
-        return [
-            {"index": item.index, "error": item.error}
-            for item in self.items
-            if item.status == "failed"
-        ]
+        pass
 
 
 # ---------------------------------------------------------------------------

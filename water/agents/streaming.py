@@ -73,18 +73,12 @@ class StreamingResponse:
     @property
     def finish_reason(self) -> Optional[str]:
         """Return the finish_reason from the last chunk that carries one."""
-        for chunk in reversed(self.chunks):
-            if chunk.finish_reason is not None:
-                return chunk.finish_reason
-        return None
+        pass
 
     @property
     def metadata(self) -> Dict[str, Any]:
         """Merge metadata dicts from all chunks (later chunks win)."""
-        merged: Dict[str, Any] = {}
-        for chunk in self.chunks:
-            merged.update(chunk.metadata)
-        return merged
+        pass
 
 
 # ---------------------------------------------------------------------------

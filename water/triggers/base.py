@@ -76,7 +76,7 @@ class Trigger(ABC):
     @property
     def active(self) -> bool:
         """Whether this trigger is currently active."""
-        return self._active
+        pass
 
     def create_event(self, payload: Dict[str, Any], **metadata: Any) -> TriggerEvent:
         """Helper to create a TriggerEvent from this trigger.

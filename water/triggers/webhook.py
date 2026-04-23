@@ -54,14 +54,7 @@ class WebhookTrigger(Trigger):
             ``True`` if the signature is valid or no secret is configured,
             ``False`` otherwise.
         """
-        if not self.secret:
-            return True
-        expected = hmac.new(
-            self.secret.encode("utf-8"),
-            body,
-            hashlib.sha256,
-        ).hexdigest()
-        return hmac.compare_digest(expected, signature)
+        pass
 
     async def handle_request(self, payload: Dict[str, Any], signature: Optional[str] = None, raw_body: Optional[bytes] = None) -> TriggerEvent:
         """Process an incoming webhook request.
@@ -77,19 +70,12 @@ class WebhookTrigger(Trigger):
         Raises:
             ValueError: If signature verification fails.
         """
-        if self.secret and signature:
-            body = raw_body or b""
-            if not self.verify_signature(body, signature):
-                raise ValueError("Invalid webhook signature")
-
-        event = self.create_event(payload, path=self.path)
-        self._received_events.append(event)
-        return event
+        pass
 
     async def start(self) -> None:
         """Activate the webhook trigger."""
-        self._active = True
+        pass
 
     async def stop(self) -> None:
         """Deactivate the webhook trigger."""
-        self._active = False
+        pass

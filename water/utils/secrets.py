@@ -36,7 +36,7 @@ class SecretValue:
 
     def reveal(self) -> str:
         """Return the actual secret value."""
-        return self._value
+        pass
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, SecretValue):
@@ -63,7 +63,7 @@ class SecretsManager:
             name: Identifier for the secret (e.g. ``"api_key"``).
             value: The raw secret string.
         """
-        self._secrets[name] = SecretValue(value)
+        pass
 
     def get(self, name: str) -> SecretValue:
         """
@@ -84,7 +84,7 @@ class SecretsManager:
 
     def has(self, name: str) -> bool:
         """Return whether a secret with *name* is registered."""
-        return name in self._secrets
+        pass
 
     def reveal(self, name: str) -> str:
         """
@@ -99,11 +99,11 @@ class SecretsManager:
         Raises:
             KeyError: If no secret is registered under *name*.
         """
-        return self.get(name).reveal()
+        pass
 
     def list_names(self) -> List[str]:
         """Return a list of registered secret names (values are never exposed)."""
-        return list(self._secrets.keys())
+        pass
 
 
 class EnvSecretsManager(SecretsManager):
@@ -121,7 +121,4 @@ class EnvSecretsManager(SecretsManager):
                      *secret_name*. Missing environment variables are silently
                      skipped.
         """
-        for secret_name, env_var in mapping.items():
-            value = os.environ.get(env_var)
-            if value is not None:
-                self.set(secret_name, value)
+        pass

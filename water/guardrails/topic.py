@@ -40,43 +40,9 @@ class TopicGuardrail(Guardrail):
         self.case_sensitive = case_sensitive
 
     def validate(self, data: Dict[str, Any], context: Optional[Any] = None) -> GuardrailResult:
-        text = self._extract_text(data)
-        if not text:
-            return GuardrailResult(passed=True)
-
-        compare_text = text if self.case_sensitive else text.lower()
-
-        # Check blocked topics first
-        for topic in self.blocked_topics:
-            compare_topic = topic if self.case_sensitive else topic.lower()
-            if compare_topic in compare_text:
-                return GuardrailResult(
-                    passed=False,
-                    reason=f"Blocked topic detected: {topic}",
-                    details={"blocked_topic": topic},
-                )
-
-        # Check allowed topics
-        if self.allowed_topics:
-            for topic in self.allowed_topics:
-                compare_topic = topic if self.case_sensitive else topic.lower()
-                if compare_topic in compare_text:
-                    return GuardrailResult(passed=True)
-            return GuardrailResult(
-                passed=False,
-                reason="Content does not match any allowed topics",
-                details={"allowed_topics": self.allowed_topics},
-            )
-
-        return GuardrailResult(passed=True)
+        pass
 
     @staticmethod
     def _extract_text(data: Dict[str, Any]) -> str:
         """Extract all text from a data dict."""
-        parts = []
-        for value in data.values():
-            if isinstance(value, str):
-                parts.append(value)
-            elif isinstance(value, dict):
-                parts.append(TopicGuardrail._extract_text(value))
-        return " ".join(parts)
+        pass

@@ -26,19 +26,7 @@ class TransformMiddleware(Middleware):
         self._after_fn = after_fn
 
     async def before_task(self, task_id: str, data: dict, context: Any) -> dict:
-        if self._before_fn is not None:
-            import inspect
-            result = self._before_fn(task_id, data, context)
-            if inspect.isawaitable(result):
-                result = await result
-            return result
-        return data
+        pass
 
     async def after_task(self, task_id: str, data: dict, result: dict, context: Any) -> dict:
-        if self._after_fn is not None:
-            import inspect
-            out = self._after_fn(task_id, data, result, context)
-            if inspect.isawaitable(out):
-                out = await out
-            return out
-        return result
+        pass

@@ -65,52 +65,7 @@ def create_sub_agent_tool(config: SubAgentConfig) -> Tool:
     """
 
     async def _execute(task: str) -> Dict[str, Any]:
-        from water.agents.react import create_agentic_task
-
-        # Build an isolated ContextManager for the sub-agent.
-        ctx_kwargs: Dict[str, Any] = {}
-        if config.context_config:
-            ctx_kwargs.update(config.context_config)
-        context_manager = ContextManager(**ctx_kwargs)
-
-        # Merge toolkit and explicit tools list.
-        all_tools: List[Tool] = list(config.tools)
-        if config.toolkit:
-            all_tools = list(config.toolkit) + all_tools
-
-        sub_task = create_agentic_task(
-            id=config.id,
-            provider=config.provider,
-            tools=all_tools,
-            system_prompt=config.system_prompt,
-            max_iterations=config.max_iterations,
-            temperature=config.temperature,
-            max_tokens=config.max_tokens,
-        )
-
-        logger.debug("Sub-agent '%s' starting with task: %s", config.id, task)
-
-        result = await sub_task.execute({"input_data": {"prompt": task}}, None)
-
-        # Extract tool names used across iterations.
-        tool_names_used: List[str] = []
-        for entry in result.get("tool_history", []):
-            name = entry.get("tool", "")
-            if name and name not in tool_names_used:
-                tool_names_used.append(name)
-
-        summary = {
-            "response": result.get("response", ""),
-            "iterations": result.get("iterations", 0),
-            "tool_names_used": tool_names_used,
-        }
-
-        logger.debug(
-            "Sub-agent '%s' finished in %d iterations",
-            config.id,
-            summary["iterations"],
-        )
-        return summary
+        pass
 
     return Tool(
         name=config.id,

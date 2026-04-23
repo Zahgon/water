@@ -52,7 +52,7 @@ class TriggerRegistry:
         Returns:
             List of matching trigger instances.
         """
-        return [t for t in self._triggers if t.flow_name == flow_name]
+        pass
 
     def list_all(self) -> List[Trigger]:
         """Return every registered trigger.
@@ -64,13 +64,11 @@ class TriggerRegistry:
 
     async def start_all(self) -> None:
         """Start every registered trigger."""
-        for trigger in self._triggers:
-            await trigger.start()
+        pass
 
     async def stop_all(self) -> None:
         """Stop every registered trigger."""
-        for trigger in self._triggers:
-            await trigger.stop()
+        pass
 
     @property
     def count(self) -> int:

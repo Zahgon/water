@@ -63,4 +63,4 @@ class HookManager:
 
     def has_hooks(self, event: str) -> bool:
         """Check if any hooks are registered for an event."""
-        return bool(self._hooks.get(event))
+        pass

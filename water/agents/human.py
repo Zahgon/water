@@ -46,22 +46,11 @@ class HumanInputManager:
 
     async def provide_input(self, request_id: str, data: Dict[str, Any]) -> None:
         """Provide human input for a pending request."""
-        async with self._lock:
-            future = self._pending.get(request_id)
-            if not future:
-                raise ValueError(f"No pending request with id: {request_id}")
-            if future.done():
-                raise ValueError(f"Request {request_id} already resolved")
-            future.set_result(data)
+        pass
 
     async def get_pending(self) -> Dict[str, str]:
         """Get all pending requests as {request_id: prompt}."""
-        async with self._lock:
-            return {
-                rid: prompt
-                for rid, prompt in self._prompts.items()
-                if rid in self._pending and not self._pending[rid].done()
-            }
+        pass
 
     async def cancel(self, request_id: str) -> None:
         """Cancel a pending request."""

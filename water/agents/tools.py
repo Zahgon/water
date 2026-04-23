@@ -101,11 +101,7 @@ class Tool:
 
     def to_anthropic_schema(self) -> Dict[str, Any]:
         """Convert to Anthropic tool use format."""
-        return {
-            "name": self.name,
-            "description": self.description,
-            "input_schema": self._schema_to_json_schema(),
-        }
+        pass
 
     def _schema_to_json_schema(self) -> Dict[str, Any]:
         """Convert input_schema to JSON Schema."""
@@ -154,7 +150,7 @@ class Toolkit:
 
     def to_anthropic_tools(self) -> List[Dict[str, Any]]:
         """Convert all tools to Anthropic format."""
-        return [t.to_anthropic_schema() for t in self.tools]
+        pass
 
     def __len__(self) -> int:
         return len(self.tools)

@@ -32,7 +32,7 @@ class SpanRecord(SerializableMixin):
 
     @property
     def duration_ms(self) -> float:
-        return (self.end_time - self.start_time) * 1000
+        pass
 
 
 class InstrumentationCollector:
@@ -42,21 +42,13 @@ class InstrumentationCollector:
         self._active_spans: Dict[str, SpanRecord] = {}
 
     def start_span(self, name: str, kind: str = "internal", attributes: Dict[str, Any] = None) -> SpanRecord:
-        span = SpanRecord(name=name, kind=kind, start_time=time.time(), attributes=attributes or {})
-        self._active_spans[name] = span
-        return span
+        pass
 
     def end_span(self, name: str, status: str = "ok", error: Optional[str] = None) -> Optional[SpanRecord]:
-        span = self._active_spans.pop(name, None)
-        if span:
-            span.end_time = time.time()
-            span.status = status
-            span.error = error
-            self.spans.append(span)
-        return span
+        pass
 
     def get_spans(self) -> List[SpanRecord]:
-        return list(self.spans)
+        pass
 
     def clear(self) -> None:
         self.spans.clear()
@@ -89,8 +81,7 @@ class AutoInstrumentor:
         return self
 
     def disable(self) -> 'AutoInstrumentor':
-        self._enabled = False
-        return self
+        pass
 
     def _setup_otel(self) -> None:
         """Set up OpenTelemetry exporters (only if OTel is installed)."""
@@ -109,27 +100,13 @@ class AutoInstrumentor:
 
     # Middleware interface
     async def before_task(self, task_id: str, data: Dict[str, Any], context: Any) -> Dict[str, Any]:
-        if not self._enabled:
-            return data
-        attrs = {"task.id": task_id, "service.name": self.config.service_name}
-        if self.config.capture_input:
-            attrs["task.input"] = str(data)[:1000]
-        self._collector.start_span(f"task:{task_id}", kind="task", attributes=attrs)
-        return data
+        pass
 
     async def after_task(self, task_id: str, data: Dict[str, Any], result: Dict[str, Any], context: Any) -> Dict[str, Any]:
-        if not self._enabled:
-            return result
-        attrs = {}
-        if self.config.capture_output:
-            attrs["task.output"] = str(result)[:1000]
-        span = self._collector.end_span(f"task:{task_id}", status="ok")
-        if span:
-            span.attributes.update(attrs)
-        return result
+        pass
 
     def get_collector(self) -> InstrumentationCollector:
-        return self._collector
+        pass
 
     @property
     def is_otel_available(self) -> bool:

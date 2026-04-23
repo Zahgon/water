@@ -18,9 +18,7 @@ class LimiterMetrics:
 
     @property
     def avg_wait_time(self) -> float:
-        if self.total_requests == 0:
-            return 0.0
-        return self.total_wait_time / self.total_requests
+        pass
 
 class ProviderRateLimiter:
     """Token-bucket rate limiter aware of RPM and TPM limits."""
@@ -47,7 +45,7 @@ class ProviderRateLimiter:
         return self._limits.get(model, self.default_limits)
 
     def set_limits(self, model: str, rpm: int = 60, tpm: int = 100_000) -> None:
-        self._limits[model] = ProviderLimits(rpm=rpm, tpm=tpm)
+        pass
 
     async def acquire(self, model: str, estimated_tokens: int = 0) -> float:
         """Wait if necessary and return the wait time in seconds."""
@@ -116,16 +114,10 @@ class ProviderRateLimiter:
 
     def record_retry_after(self, model: str, seconds: float) -> None:
         """Record a retry-after header from a 429 response."""
-        self._retry_after[model] = time.monotonic() + seconds
+        pass
 
     def get_metrics(self, model: str = None) -> Dict[str, Any]:
-        if model:
-            m = self.metrics.get(model, LimiterMetrics())
-            return {"model": model, "total_requests": m.total_requests, "throttled": m.throttled_requests, "avg_wait": m.avg_wait_time}
-        return {k: {"total_requests": v.total_requests, "throttled": v.throttled_requests, "avg_wait": v.avg_wait_time} for k, v in self.metrics.items()}
+        pass
 
     def reset(self) -> None:
-        self._request_timestamps.clear()
-        self._token_usage.clear()
-        self._retry_after.clear()
-        self.metrics.clear()
+        pass

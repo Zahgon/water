@@ -20,17 +20,7 @@ class LoggingMiddleware(Middleware):
         self._logger = logger_instance or logger
 
     async def before_task(self, task_id: str, data: dict, context: Any) -> dict:
-        self._logger.info(
-            "Middleware [before] task=%s input_keys=%s",
-            task_id,
-            list(data.keys()) if isinstance(data, dict) else type(data).__name__,
-        )
-        return data
+        pass
 
     async def after_task(self, task_id: str, data: dict, result: dict, context: Any) -> dict:
-        self._logger.info(
-            "Middleware [after]  task=%s output_keys=%s",
-            task_id,
-            list(result.keys()) if isinstance(result, dict) else type(result).__name__,
-        )
-        return result
+        pass

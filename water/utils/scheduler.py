@@ -76,16 +76,7 @@ def _field_matches(pattern: str, value: int) -> bool:
 
 def _next_cron_run(cron_expr: str, after: datetime) -> datetime:
     """Return the next datetime (minute-resolution) matching *cron_expr* after *after*."""
-    # Start from the next whole minute
-    candidate = after.replace(second=0, microsecond=0) + timedelta(minutes=1)
-    # Search up to 366 days ahead to avoid infinite loops
-    limit = after + timedelta(days=366)
-    while candidate <= limit:
-        if _cron_matches(cron_expr, candidate):
-            return candidate
-        candidate += timedelta(minutes=1)
-    # Fallback — should not normally happen with valid expressions
-    return after + timedelta(minutes=1)
+    pass
 
 
 class FlowScheduler:
@@ -102,7 +93,7 @@ class FlowScheduler:
 
     @property
     def running(self) -> bool:
-        return self._running
+        pass
 
     def schedule(
         self,
@@ -117,60 +108,15 @@ class FlowScheduler:
         Either *cron_expr* or *interval_seconds* must be provided.
         Returns the job id.
         """
-        if cron_expr is None and interval_seconds is None:
-            raise ValueError("Either cron_expr or interval_seconds must be provided")
-
-        if job_id is None:
-            job_id = f"job_{uuid.uuid4().hex[:8]}"
-
-        now = datetime.now()
-
-        if interval_seconds is not None and interval_seconds <= 0:
-            raise ValueError(f"interval_seconds must be > 0, got {interval_seconds}")
-
-        if interval_seconds is not None:
-            next_run = now + timedelta(seconds=interval_seconds)
-        else:
-            if cron_expr is None:
-                raise ValueError("Either cron_expr or interval_seconds must be provided")
-            next_run = _next_cron_run(cron_expr, now)
-
-        job = ScheduledJob(
-            job_id=job_id,
-            flow=flow,
-            input_data=input_data,
-            cron_expr=cron_expr,
-            interval_seconds=interval_seconds,
-            last_run=None,
-            next_run=next_run,
-            enabled=True,
-        )
-        self._jobs[job_id] = job
-        return job_id
+        pass
 
     def unschedule(self, job_id: str) -> None:
         """Remove a scheduled job."""
-        if job_id not in self._jobs:
-            raise KeyError(f"No job with id {job_id!r}")
-        del self._jobs[job_id]
+        pass
 
     def list_jobs(self) -> List[dict]:
         """Return a summary of all registered jobs."""
-        result: List[dict] = []
-        for job in self._jobs.values():
-            entry: dict = {
-                "job_id": job.job_id,
-                "flow_id": getattr(job.flow, "id", str(job.flow)),
-                "next_run": job.next_run,
-                "last_run": job.last_run,
-                "enabled": job.enabled,
-            }
-            if job.cron_expr is not None:
-                entry["cron_expr"] = job.cron_expr
-            if job.interval_seconds is not None:
-                entry["interval"] = job.interval_seconds
-            result.append(entry)
-        return result
+        pass
 
     # ------------------------------------------------------------------
     # Scheduler loop
@@ -178,33 +124,18 @@ class FlowScheduler:
 
     async def start(self) -> None:
         """Start the background scheduler loop."""
-        if self._running:
-            return
-        self._running = True
-        self._task = asyncio.ensure_future(self._loop())
+        pass
 
     async def stop(self) -> None:
         """Stop the scheduler loop."""
-        self._running = False
-        if self._task is not None:
-            self._task.cancel()
-            try:
-                await self._task
-            except asyncio.CancelledError:
-                pass
-            self._task = None
+        pass
 
     async def tick(self) -> None:
         """Check all jobs and run any that are due.
 
         This is the core scheduling step — also useful for deterministic testing.
         """
-        now = datetime.now()
-        for job in list(self._jobs.values()):
-            if not job.enabled:
-                continue
-            if job.next_run is not None and now >= job.next_run:
-                await self._run_job(job, now)
+        pass
 
     # ------------------------------------------------------------------
     # Internals
@@ -212,29 +143,8 @@ class FlowScheduler:
 
     async def _loop(self) -> None:
         """Background loop that calls tick() every second."""
-        try:
-            while self._running:
-                await self.tick()
-                await asyncio.sleep(1)
-        except asyncio.CancelledError:
-            pass
+        pass
 
     async def _run_job(self, job: ScheduledJob, now: datetime) -> None:
         """Execute a single job and update its timing metadata."""
-        try:
-            flow = job.flow
-            # Flows expose an async run() method
-            await flow.run(job.input_data)
-        except Exception:
-            # In production you'd route to a DLQ or emit an event; here we
-            # continue so the scheduler keeps running.
-            logger.exception("Scheduled job '%s' failed", job.job_id)
-            pass
-
-        job.last_run = now
-
-        # Compute the next run time
-        if job.interval_seconds is not None:
-            job.next_run = now + timedelta(seconds=job.interval_seconds)
-        elif job.cron_expr is not None:
-            job.next_run = _next_cron_run(job.cron_expr, now)
+        pass

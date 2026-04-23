@@ -180,17 +180,7 @@ class StreamManager:
         Yields:
             StreamEvent instances as they arrive.
         """
-        queue = await self.subscribe(execution_id)
-        try:
-            while True:
-                event = await queue.get()
-                yield event
-                # Stop streaming after terminal events
-                if event.event_type in ("flow_complete", "flow_error"):
-                    if execution_id is not None:
-                        break
-        finally:
-            await self.unsubscribe(queue, execution_id)
+        pass
 
     def format_sse(self, event: StreamEvent) -> str:
         """Format event as an SSE string.
@@ -222,55 +212,22 @@ class StreamingFlow:
         """Register hook callbacks that emit stream events."""
 
         async def on_flow_start(flow_id: str, input_data: Any) -> None:
-            await self.stream.emit(StreamEvent(
-                event_type="flow_start",
-                flow_id=flow_id,
-                execution_id=self._execution_id,
-                data={"input": _safe_serialize(input_data)},
-            ))
+            pass
 
         async def on_flow_complete(flow_id: str, output_data: Any) -> None:
-            await self.stream.emit(StreamEvent(
-                event_type="flow_complete",
-                flow_id=flow_id,
-                execution_id=self._execution_id,
-                data={"output": _safe_serialize(output_data)},
-            ))
+            pass
 
         async def on_flow_error(flow_id: str, error: Exception) -> None:
-            await self.stream.emit(StreamEvent(
-                event_type="flow_error",
-                flow_id=flow_id,
-                execution_id=self._execution_id,
-                data={"error": str(error)},
-            ))
+            pass
 
         async def on_task_start(task_id: str, input_data: Any, context: Any) -> None:
-            await self.stream.emit(StreamEvent(
-                event_type="task_start",
-                flow_id=self.flow.id,
-                execution_id=self._execution_id,
-                task_id=task_id,
-                data={"input": _safe_serialize(input_data)},
-            ))
+            pass
 
         async def on_task_complete(task_id: str, input_data: Any, output_data: Any, context: Any) -> None:
-            await self.stream.emit(StreamEvent(
-                event_type="task_complete",
-                flow_id=self.flow.id,
-                execution_id=self._execution_id,
-                task_id=task_id,
-                data={"output": _safe_serialize(output_data)},
-            ))
+            pass
 
         async def on_task_error(task_id: str, input_data: Any, error: Exception, context: Any) -> None:
-            await self.stream.emit(StreamEvent(
-                event_type="task_error",
-                flow_id=self.flow.id,
-                execution_id=self._execution_id,
-                task_id=task_id,
-                data={"error": str(error)},
-            ))
+            pass
 
         self.flow.hooks.on("on_flow_start", on_flow_start)
         self.flow.hooks.on("on_flow_complete", on_flow_complete)
@@ -301,43 +258,7 @@ class StreamingFlow:
         Returns:
             A tuple of (result, list_of_events).
         """
-        self._execution_id = uuid.uuid4().hex[:12]
-        self._wire_hooks()
-
-        collected: List[StreamEvent] = []
-        queue = await self.stream.subscribe(self._execution_id)
-
-        async def collect_events() -> None:
-            while True:
-                try:
-                    event = await asyncio.wait_for(queue.get(), timeout=5.0)
-                    collected.append(event)
-                    if event.event_type in ("flow_complete", "flow_error"):
-                        break
-                except asyncio.TimeoutError:
-                    break
-
-        try:
-            # Run flow and collector concurrently
-            result_holder: List[Any] = []
-            error_holder: List[Exception] = []
-
-            async def run_flow() -> None:
-                try:
-                    r = await self.flow.run(input_data)
-                    result_holder.append(r)
-                except Exception as e:
-                    logger.exception("Streaming flow execution failed")
-                    error_holder.append(e)
-
-            await asyncio.gather(run_flow(), collect_events())
-
-            if error_holder:
-                raise error_holder[0]
-
-            return result_holder[0], collected
-        finally:
-            await self.stream.unsubscribe(queue, self._execution_id)
+        pass
 
 
 def _safe_serialize(data: Any) -> Any:
@@ -382,24 +303,8 @@ def add_streaming_routes(app: Any, stream_manager: StreamManager) -> None:
 
     @app.get("/api/stream/{execution_id}")
     async def stream_execution(execution_id: str) -> StreamingResponse:
-        return StreamingResponse(
-            _sse_generator(execution_id),
-            media_type="text/event-stream",
-            headers={
-                "Cache-Control": "no-cache",
-                "Connection": "keep-alive",
-                "X-Accel-Buffering": "no",
-            },
-        )
+        pass
 
     @app.get("/api/stream")
     async def stream_all() -> StreamingResponse:
-        return StreamingResponse(
-            _sse_generator(None),
-            media_type="text/event-stream",
-            headers={
-                "Cache-Control": "no-cache",
-                "Connection": "keep-alive",
-                "X-Accel-Buffering": "no",
-            },
-        )
+        pass

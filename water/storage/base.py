@@ -209,30 +209,13 @@ class InMemoryStorage(StorageBackend):
             return session
 
     async def list_sessions(self, flow_id: Optional[str] = None) -> List[FlowSession]:
-        async with self._lock:
-            sessions = list(self._sessions.values())
-            if flow_id:
-                sessions = [s for s in sessions if s.flow_id == flow_id]
-            return sessions
+        pass
 
     async def save_task_run(self, task_run: TaskRun) -> None:
-        async with self._lock:
-            if task_run.execution_id not in self._task_runs:
-                self._task_runs[task_run.execution_id] = []
-            # Update existing or append
-            runs = self._task_runs[task_run.execution_id]
-            for i, existing in enumerate(runs):
-                if existing.id == task_run.id:
-                    runs[i] = task_run
-                    return
-            runs.append(task_run)
-            # Cap task runs per session, keeping most recent
-            if len(runs) > self.max_task_runs_per_session:
-                self._task_runs[task_run.execution_id] = runs[-self.max_task_runs_per_session:]
+        pass
 
     async def get_task_runs(self, execution_id: str) -> List[TaskRun]:
-        async with self._lock:
-            return list(self._task_runs.get(execution_id, []))
+        pass
 
 
 class SQLiteStorage(StorageBackend):
@@ -244,46 +227,7 @@ class SQLiteStorage(StorageBackend):
         self._init_db()
 
     def _init_db(self) -> None:
-        with sqlite3.connect(self.db_path, timeout=self.timeout) as conn:
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS flow_sessions (
-                    execution_id TEXT PRIMARY KEY,
-                    flow_id TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    input_data TEXT NOT NULL,
-                    current_node_index INTEGER NOT NULL DEFAULT 0,
-                    current_data TEXT NOT NULL,
-                    context_state TEXT NOT NULL DEFAULT '{}',
-                    result TEXT,
-                    error TEXT,
-                    created_at TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
-                )
-            """)
-            conn.execute("""
-                CREATE TABLE IF NOT EXISTS task_runs (
-                    id TEXT PRIMARY KEY,
-                    execution_id TEXT NOT NULL,
-                    task_id TEXT NOT NULL,
-                    node_index INTEGER NOT NULL,
-                    status TEXT NOT NULL DEFAULT 'pending',
-                    input_data TEXT,
-                    output_data TEXT,
-                    error TEXT,
-                    started_at TEXT,
-                    completed_at TEXT,
-                    FOREIGN KEY (execution_id) REFERENCES flow_sessions(execution_id)
-                )
-            """)
-            conn.execute("""
-                CREATE INDEX IF NOT EXISTS idx_task_runs_execution
-                ON task_runs(execution_id)
-            """)
-            conn.execute("""
-                CREATE INDEX IF NOT EXISTS idx_sessions_flow_id
-                ON flow_sessions(flow_id)
-            """)
-            conn.commit()
+        pass
 
     def _get_conn(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path, timeout=self.timeout)
@@ -339,77 +283,10 @@ class SQLiteStorage(StorageBackend):
             )
 
     async def list_sessions(self, flow_id: Optional[str] = None) -> List[FlowSession]:
-        with self._get_conn() as conn:
-            if flow_id:
-                rows = conn.execute(
-                    "SELECT * FROM flow_sessions WHERE flow_id = ? ORDER BY created_at DESC",
-                    (flow_id,),
-                ).fetchall()
-            else:
-                rows = conn.execute(
-                    "SELECT * FROM flow_sessions ORDER BY created_at DESC"
-                ).fetchall()
-
-            return [
-                FlowSession(
-                    execution_id=row["execution_id"],
-                    flow_id=row["flow_id"],
-                    status=FlowStatus(row["status"]),
-                    input_data=json.loads(row["input_data"]),
-                    current_node_index=row["current_node_index"],
-                    current_data=json.loads(row["current_data"]),
-                    context_state=json.loads(row["context_state"]),
-                    result=json.loads(row["result"]) if row["result"] else None,
-                    error=row["error"],
-                    created_at=datetime.fromisoformat(row["created_at"]),
-                    updated_at=datetime.fromisoformat(row["updated_at"]),
-                )
-                for row in rows
-            ]
+        pass
 
     async def save_task_run(self, task_run: TaskRun) -> None:
-        with self._get_conn() as conn:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO task_runs
-                (id, execution_id, task_id, node_index, status,
-                 input_data, output_data, error, started_at, completed_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    task_run.id,
-                    task_run.execution_id,
-                    task_run.task_id,
-                    task_run.node_index,
-                    task_run.status,
-                    json.dumps(task_run.input_data) if task_run.input_data else None,
-                    json.dumps(task_run.output_data) if task_run.output_data else None,
-                    task_run.error,
-                    task_run.started_at.isoformat() if task_run.started_at else None,
-                    task_run.completed_at.isoformat() if task_run.completed_at else None,
-                ),
-            )
-            conn.commit()
+        pass
 
     async def get_task_runs(self, execution_id: str) -> List[TaskRun]:
-        with self._get_conn() as conn:
-            rows = conn.execute(
-                "SELECT * FROM task_runs WHERE execution_id = ? ORDER BY node_index, started_at",
-                (execution_id,),
-            ).fetchall()
-
-            return [
-                TaskRun(
-                    id=row["id"],
-                    execution_id=row["execution_id"],
-                    task_id=row["task_id"],
-                    node_index=row["node_index"],
-                    status=row["status"],
-                    input_data=json.loads(row["input_data"]) if row["input_data"] else None,
-                    output_data=json.loads(row["output_data"]) if row["output_data"] else None,
-                    error=row["error"],
-                    started_at=datetime.fromisoformat(row["started_at"]) if row["started_at"] else None,
-                    completed_at=datetime.fromisoformat(row["completed_at"]) if row["completed_at"] else None,
-                )
-                for row in rows
-            ]
+        pass

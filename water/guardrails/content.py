@@ -65,69 +65,20 @@ class ContentFilter(Guardrail):
         self.profanity_words = [w.lower() for w in (profanity_words or [])]
 
     def validate(self, data: Dict[str, Any], context: Optional[Any] = None) -> GuardrailResult:
-        text = self._extract_text(data)
-        if not text:
-            return GuardrailResult(passed=True)
-
-        # PII check
-        if self.block_pii:
-            pii_found = self._check_pii(text)
-            if pii_found:
-                return GuardrailResult(
-                    passed=False,
-                    reason=f"PII detected: {', '.join(pii_found)}",
-                    details={"pii_types": pii_found},
-                )
-
-        # Injection check
-        if self.block_injection:
-            if self._check_injection(text):
-                return GuardrailResult(
-                    passed=False,
-                    reason="Potential prompt injection detected",
-                    details={"text_snippet": text[:100]},
-                )
-
-        # Profanity check
-        if self.block_profanity and self.profanity_words:
-            found = self._check_profanity(text)
-            if found:
-                return GuardrailResult(
-                    passed=False,
-                    reason=f"Profanity detected",
-                    details={"words_found": found},
-                )
-
-        return GuardrailResult(passed=True)
+        pass
 
     def _extract_text(self, data: Dict[str, Any]) -> str:
         """Extract all text content from data dict."""
-        parts = []
-        for value in data.values():
-            if isinstance(value, str):
-                parts.append(value)
-            elif isinstance(value, dict):
-                parts.append(self._extract_text(value))
-        return " ".join(parts)
+        pass
 
     def _check_pii(self, text: str) -> List[str]:
         """Check for PII patterns. Returns list of types found."""
-        found = []
-        check_types = self.pii_types or list(_PII_PATTERNS.keys())
-        for pii_type in check_types:
-            pattern = _PII_PATTERNS.get(pii_type)
-            if pattern and pattern.search(text):
-                found.append(pii_type)
-        return found
+        pass
 
     def _check_injection(self, text: str) -> bool:
         """Check for prompt injection patterns."""
-        for pattern in _INJECTION_PATTERNS:
-            if pattern.search(text):
-                return True
-        return False
+        pass
 
     def _check_profanity(self, text: str) -> List[str]:
         """Check for profanity words."""
-        text_lower = text.lower()
-        return [w for w in self.profanity_words if w in text_lower]
+        pass
